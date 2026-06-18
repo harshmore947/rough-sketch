@@ -1,0 +1,200 @@
+{% comment %}
+  Band — "Already have a CPL? Trade it in." A black rounded CTA card: two-line
+  heading + description + fine-print link on the left, and two stacked action
+  buttons on the right. Pixel-matched to Figma node 1:644.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign heading_1 = mf.tradein_heading.value | default: section.settings.heading_1 %}
+
+<div class="trade-in full-width">
+  <div class="trade-in__inner">
+    <div class="trade-in__card">
+      <div class="trade-in__left">
+        {% if heading_1 != blank or section.settings.heading_2 != blank %}
+          <h2 class="trade-in__heading">
+            {% if heading_1 != blank %}<span class="trade-in__line">{{ heading_1 }}</span>{% endif %}
+            {% if section.settings.heading_2 != blank %}<span class="trade-in__line trade-in__accent">{{ section.settings.heading_2 }}</span>{% endif %}
+          </h2>
+        {% endif %}
+
+        {% if section.settings.description != blank %}
+          <p class="trade-in__desc">{{ section.settings.description }}</p>
+        {% endif %}
+
+        {% if section.settings.fineprint != blank or section.settings.starter_link_text != blank %}
+          <p class="trade-in__fine">
+            {%- if section.settings.fineprint != blank -%}{{ section.settings.fineprint }} {% endif -%}
+            {%- if section.settings.starter_link_text != blank -%}
+              <a class="trade-in__fine-link" {% if section.settings.starter_link_url != blank %}href="{{ section.settings.starter_link_url }}"{% else %}href="#"{% endif %}>{{ section.settings.starter_link_text }}</a>
+            {%- endif -%}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="trade-in__actions">
+        {% if section.settings.primary_label != blank %}
+          <a class="trade-in__btn trade-in__btn--primary" {% if section.settings.primary_url != blank %}href="{{ section.settings.primary_url }}"{% else %}href="#"{% endif %}>
+            {{ section.settings.primary_label }}<span class="trade-in__dot"></span>
+          </a>
+        {% endif %}
+        {% if section.settings.secondary_label != blank %}
+          <a class="trade-in__btn trade-in__btn--secondary" {% if section.settings.secondary_url != blank %}href="{{ section.settings.secondary_url }}"{% else %}href="#"{% endif %}>
+            {{ section.settings.secondary_label }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .trade-in {
+    background: var(--color-background);
+  }
+  .trade-in__inner {
+    max-width: 1440px;
+    margin-inline: auto;
+    /* Figma: 0 top, 120px bottom, 120px sides */
+    padding: 0 clamp(20px, 8vw, 120px) clamp(56px, 9vw, 120px);
+  }
+  .trade-in__card {
+    background: #000;
+    color: #fff;
+    border-radius: 25px;
+    padding: clamp(32px, 5vw, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .trade-in__left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 629px;
+  }
+  .trade-in__heading {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 36px);
+    line-height: 1.2;
+    color: #fff;
+  }
+  .trade-in__line {
+    display: block;
+  }
+  .trade-in__accent {
+    color: var(--color-accent);
+  }
+  .trade-in__desc {
+    margin: 0;
+    padding-top: 4px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-surface);
+  }
+  .trade-in__fine {
+    margin: 0;
+    padding-top: 2px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    line-height: 1.5;
+    color: var(--color-beige-1);
+  }
+  .trade-in__fine-link {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .trade-in__actions {
+    flex: none;
+    width: 380px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trade-in__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 1.54px;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .trade-in__btn--primary {
+    background: #fff;
+    color: #000;
+    border-radius: 33px;
+  }
+  .trade-in__btn--primary:hover {
+    opacity: 0.9;
+  }
+  .trade-in__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  .trade-in__btn--secondary {
+    border: 1px solid var(--color-line);
+    color: var(--color-surface);
+    border-radius: 37px;
+    padding: 14px 25px;
+  }
+  .trade-in__btn--secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  @media (max-width: 849px) {
+    .trade-in__card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 28px;
+    }
+    .trade-in__actions {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.trade_in",
+  "settings": [
+    { "type": "text", "id": "heading_1", "label": "t:labels.heading", "default": "Already have a CPL?" },
+    { "type": "text", "id": "heading_2", "label": "t:labels.subheading", "default": "Trade it in." },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.body",
+      "default": "Send us your eligible circular filters and receive credit toward new Mark II filters. Two programs available: 50% Buyback and $29 Upgrade. Credit issued on a metal gift card with no expiry. Good for you and good for the planet."
+    },
+    { "type": "text", "id": "fineprint", "label": "t:labels.fineprint", "default": "Don't have an adapter ring yet?" },
+    { "type": "text", "id": "starter_link_text", "label": "t:labels.button_label", "default": "Shop Starter Kits →" },
+    { "type": "url", "id": "starter_link_url", "label": "t:labels.link" },
+    { "type": "header", "content": "t:general.text" },
+    { "type": "text", "id": "primary_label", "label": "t:labels.button_label", "default": "Start trade-in" },
+    { "type": "url", "id": "primary_url", "label": "t:labels.link" },
+    { "type": "text", "id": "secondary_label", "label": "t:labels.button_label", "default": "Learn more" },
+    { "type": "url", "id": "secondary_url", "label": "t:labels.link" }
+  ],
+  "presets": [{ "name": "t:x4.trade_in" }]
+}
+{% endschema %}

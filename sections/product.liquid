@@ -1,0 +1,810 @@
+{% comment %}
+  Product hero / configurator — pixel-matched to Figma "X4 CPL - Threaded" (node 1:24).
+  Mount type renders as TABS linking to sibling products (x4page.mount_types);
+  Filter type + Filter size are live variant options. Marketing content reads
+  product.metafields.x4page.* with section-setting fallbacks.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign current_variant = product.selected_or_first_available_variant %}
+{% assign size_name = section.settings.size_option_name %}
+
+<section class="cfg full-width" data-product data-label-add="{{ 'x4.product.add_to_cart' | t }}" data-label-sold="{{ 'x4.product.sold_out' | t }}">
+  <div class="cfg__inner">
+    <div class="cfg__top">
+      {% comment %} ---------- Gallery ---------- {% endcomment %}
+      <div class="cfg__gallery">
+        <div class="cfg__media">
+          {% assign featured = current_variant.featured_media | default: product.featured_media %}
+          {% if featured %}
+            <img class="cfg__media-img" data-main-image src="{{ featured | image_url: width: 1138 }}" alt="{{ featured.alt | default: product.title | escape }}" width="569" height="547" loading="eager">
+          {% else %}
+            <img class="cfg__media-img" data-main-image src="{{ 'product-hero-main.jpg' | asset_url }}" alt="{{ product.title | default: 'X4 CPL' | escape }}" width="569" height="547" loading="eager">
+          {% endif %}
+        </div>
+        <div class="cfg__thumbs">
+          {% if product.media.size > 0 %}
+            {% for media in product.media limit: 4 %}
+              <button type="button" class="cfg__thumb{% if forloop.first %} is-active{% endif %}" data-thumb data-full="{{ media | image_url: width: 1138 }}" data-alt="{{ media.alt | default: product.title | escape }}" aria-label="{{ 'x4.product.thumbnail' | t: index: forloop.index }}">
+                <img src="{{ media | image_url: width: 276 }}" alt="" width="138" height="138" loading="lazy">
+              </button>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..4) %}
+              {% assign tsrc = 'product-hero-' | append: i | append: '.jpg' | asset_url %}
+              <button type="button" class="cfg__thumb{% if forloop.first %} is-active{% endif %}" data-thumb data-full="{{ tsrc }}" data-alt="{{ product.title | default: 'X4 CPL' | escape }}" aria-label="{{ 'x4.product.thumbnail' | t: index: forloop.index }}">
+                <img src="{{ tsrc }}" alt="" width="138" height="138" loading="lazy">
+              </button>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      {% comment %} ---------- Panel ---------- {% endcomment %}
+      <div class="cfg__panel">
+        <div class="cfg__head">
+          <div class="cfg__titlewrap">
+            <h1 class="cfg__title">{{ product.title }}</h1>
+            {% assign subtitle = mf.hero_subtitle.value | default: section.settings.subtitle %}
+            {% if subtitle != blank %}
+              <p class="cfg__subtitle">{{ subtitle }}</p>
+            {% endif %}
+          </div>
+
+          <div class="cfg__award">
+            {% if section.settings.award_image %}
+              {{ section.settings.award_image | image_url: width: 256 | image_tag: alt: section.settings.award_text, class: 'cfg__award-img', loading: 'lazy' }}
+            {% else %}
+              <div class="cfg__award-badge" role="img" aria-label="{{ section.settings.award_text | default: 'Award' | escape }}">
+                <img class="cfg__laurel cfg__laurel--l" src="{{ 'award-laurel.svg' | asset_url }}" alt="" width="17" height="42" loading="lazy">
+                <span class="cfg__award-mid">
+                  {% if section.settings.award_text != blank %}<span class="cfg__award-title">{{ section.settings.award_text }}</span>{% endif %}
+                  <img class="cfg__award-logo" src="{{ 'award-petapixel.png' | asset_url }}" alt="" width="38" height="10" loading="lazy">
+                </span>
+                <img class="cfg__laurel cfg__laurel--r" src="{{ 'award-laurel.svg' | asset_url }}" alt="" width="17" height="42" loading="lazy">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% form 'product', product, class: 'cfg__form' %}
+          <input type="hidden" name="id" data-variant-id value="{{ current_variant.id }}">
+
+          {% comment %} Mount type — TABS to sibling products {% endcomment %}
+          {% assign mounts = mf.mount_types.value %}
+          {% if mounts != blank %}
+            <div class="cfg__field">
+              <span class="cfg__label">{{ 'x4.product.mount_type' | t }}</span>
+              <div class="cfg__pills">
+                {% for m in mounts %}
+                  {% assign active = false %}
+                  {% if m.id == product.id %}{% assign active = true %}{% endif %}
+                  <a href="{{ m.url }}" class="cfg__pill{% if active %} is-selected{% endif %}"{% if active %} aria-current="page"{% endif %}>
+                    {% if active %}<span class="cfg__dot"></span>{% endif %}
+                    {{ m.metafields.x4page.mount_label.value | default: m.title }}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% comment %} Filter type + Filter size — variant options {% endcomment %}
+          {% for option in product.options_with_values %}
+            {% assign oi = forloop.index0 %}
+            {% assign is_size = false %}
+            {% if option.name == size_name %}{% assign is_size = true %}{% endif %}
+            <div class="cfg__field{% if is_size %} cfg__field--size{% endif %}" data-option-group>
+              <span class="cfg__label">{{ option.name }}</span>
+              <div class="cfg__pills{% if is_size %} cfg__pills--size{% endif %}">
+                {% for value in option.values %}
+                  {% capture vstr %}{{ value }}{% endcapture %}
+                  {% assign vstr = vstr | strip %}
+                  {% assign id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
+                  {% assign checked = false %}
+                  {% if current_variant.options[oi] == vstr %}{% assign checked = true %}{% endif %}
+                  <label class="cfg__pill" for="{{ id }}">
+                    <input type="radio" id="{{ id }}" name="option-{{ option.position }}" value="{{ vstr | escape }}" data-option-input{% if checked %} checked{% endif %}>
+                    <span class="cfg__dot"></span>{{ vstr }}
+                  </label>
+                {% endfor %}
+              </div>
+              {% if option.name == 'Filter type' and section.settings.filter_type_helper != blank %}
+                <p class="cfg__helper">{{ section.settings.filter_type_helper }}</p>
+              {% endif %}
+              {% if is_size and section.settings.size_helper != blank %}
+                <p class="cfg__helper">{{ section.settings.size_helper }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          {% comment %} Price {% endcomment %}
+          <div class="cfg__price-block">
+            <div class="cfg__price" data-price>
+              {% if product.price_varies %}{{ 'x4.product.price_from_html' | t: price: product.price_min | money }}{% else %}{{ product.price | money }}{% endif %}
+            </div>
+            {% if section.settings.price_subtext != blank %}
+              <p class="cfg__price-sub">{{ section.settings.price_subtext }}</p>
+            {% endif %}
+          </div>
+
+          {% comment %} Buttons {% endcomment %}
+          <div class="cfg__buy">
+            <button type="button" class="cfg__btn cfg__btn--buy" data-buy-now>
+              {{ 'x4.product.buy_now' | t }}<span class="cfg__btn-dot"></span>
+            </button>
+            <button type="submit" name="add" class="cfg__btn cfg__btn--cart" data-add{% unless current_variant.available %} disabled{% endunless %}>
+              {% if current_variant.available %}{{ 'x4.product.add_to_cart' | t }}{% else %}{{ 'x4.product.sold_out' | t }}{% endif %}
+            </button>
+
+            <div class="cfg__assurance">
+              {% if section.settings.pill_1 != blank %}<span class="cfg__assurance-pill">{{ section.settings.pill_1 }}</span>{% endif %}
+              {% if section.settings.pill_2 != blank %}<span class="cfg__assurance-pill">{{ section.settings.pill_2 }}</span>{% endif %}
+              {% if section.settings.pill_3 != blank %}<span class="cfg__assurance-pill">{{ section.settings.pill_3 }}</span>{% endif %}
+            </div>
+          </div>
+
+          {% comment %} Accordion {% endcomment %}
+          {% assign accordion = mf.accordion.value %}
+          {% if accordion != blank %}
+            <div class="cfg__accordion">
+              {% for row in accordion %}
+                <details class="cfg__acc"{% if row.open.value %} open{% endif %}>
+                  <summary class="cfg__acc-sum">{{ row.heading }}<span class="cfg__acc-icon"></span></summary>
+                  <div class="cfg__acc-body">
+                    {% assign lines = row.content.value | newline_to_br | split: '<br />' %}
+                    {% if lines.size > 1 %}
+                      <ul class="cfg__acc-list">
+                        {% for line in lines %}
+                          {% assign t = line | strip %}
+                          {% if t != blank %}<li>{{ t }}</li>{% endif %}
+                        {% endfor %}
+                      </ul>
+                    {% else %}
+                      <p>{{ row.content.value }}</p>
+                    {% endif %}
+                  </div>
+                </details>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endform %}
+      </div>
+    </div>
+
+    {% comment %} ---------- Trust bar ---------- {% endcomment %}
+    {% if section.settings.show_trust_bar %}
+      <div class="cfg__trustbar">
+        {% for i in (1..4) %}
+          {% assign vkey = 'tb' | append: i | append: '_value' %}
+          {% assign ckey = 'tb' | append: i | append: '_caption' %}
+          {% assign val = section.settings[vkey] %}
+          {% assign cap = section.settings[ckey] %}
+          {% if val != blank %}
+            <div class="cfg__stat">
+              <div class="cfg__stat-value">{{ val }}</div>
+              <div class="cfg__stat-caption">{{ cap }}</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <script type="application/json" data-variants>{{- product.variants | json -}}</script>
+  <script type="application/json" data-variant-prices>
+    {
+      {%- for v in product.variants -%}"{{ v.id }}": {{ v.price | money | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+    }
+  </script>
+
+  {%- liquid
+    assign x4_url = ''
+    assign dark_url = ''
+    for m in product.media
+      if m.alt == 'X4 CPL'
+        if x4_url == blank
+          assign x4_url = m.preview_image | image_url: width: 1138
+        endif
+      elsif m.alt == 'Dark CPL'
+        assign dark_url = m.preview_image | image_url: width: 1138
+      endif
+    endfor
+  -%}
+  {%- if x4_url != blank or dark_url != blank -%}
+    <script type="application/json" data-type-images>{"x4": {{ x4_url | json }}, "dark": {{ dark_url | json }}}</script>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .cfg {
+    background: var(--color-surface);
+  }
+  .cfg__inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 36px var(--page-margin) 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 55px;
+  }
+  .cfg__top {
+    display: flex;
+    gap: 64px;
+    align-items: flex-start;
+  }
+
+  /* Gallery */
+  .cfg__gallery {
+    flex: 0 0 569px;
+    max-width: 569px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 16px;
+  }
+  .cfg__media {
+    aspect-ratio: 569 / 547;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .cfg__media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cfg__thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .cfg__thumb {
+    aspect-ratio: 1;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+  }
+  .cfg__thumb.is-active {
+    border-color: var(--color-ink);
+  }
+  .cfg__thumb img,
+  .cfg__ph-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Panel */
+  .cfg__panel {
+    flex: 1 1 566px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .cfg__head {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .cfg__titlewrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cfg__title {
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: 48px;
+    line-height: 56px;
+    letter-spacing: 0;
+    color: var(--color-ink);
+    margin: 0;
+    white-space: nowrap;
+  }
+  .cfg__subtitle {
+    max-width: 392px;
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--color-ink-2);
+    margin: 0;
+  }
+  .cfg__award {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+  }
+  .cfg__award-img {
+    max-height: 64px;
+    width: auto;
+    object-fit: contain;
+  }
+  .cfg__award-badge {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 44px;
+  }
+  .cfg__laurel {
+    flex: none;
+    width: 17px;
+    height: 42px;
+    display: block;
+  }
+  .cfg__laurel--r {
+    transform: scaleX(-1);
+  }
+  .cfg__award-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 80px;
+  }
+  .cfg__award-title {
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 8.6px;
+    line-height: 1.15;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    text-align: center;
+    color: #000;
+    margin: 0;
+  }
+  .cfg__award-logo {
+    width: 38px;
+    height: auto;
+    display: block;
+  }
+
+  .cfg__form {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .cfg__field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cfg__label {
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    line-height: 16px;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .cfg__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cfg__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 13px;
+    border: 1px solid var(--color-line);
+    border-radius: 50px;
+    background: #fff;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    color: var(--color-ink-2);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  }
+  .cfg__pill:hover {
+    border-color: var(--color-ink);
+  }
+  .cfg__pill input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .cfg__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    display: none;
+  }
+  /* selected (link tab or checked radio) */
+  .cfg__pill.is-selected,
+  .cfg__pill:has(input:checked) {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+  .cfg__pill.is-selected .cfg__dot,
+  .cfg__pill:has(input:checked) .cfg__dot {
+    display: inline-block;
+  }
+  .cfg__pill:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .cfg__pill.is-unavailable {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .cfg__pills--size .cfg__pill {
+    padding: 8px 15px;
+  }
+  .cfg__helper {
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .cfg__price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cfg__price {
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 1.1;
+    color: var(--color-ink);
+  }
+  .cfg__price-sub {
+    font-size: 11px;
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .cfg__buy {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cfg__btn {
+    width: 100%;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease;
+  }
+  .cfg__btn:hover {
+    opacity: 0.9;
+  }
+  .cfg__btn--buy {
+    background: #000;
+    color: #f5f3ee;
+  }
+  .cfg__btn-dot {
+    position: absolute;
+    right: 22px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  .cfg__btn--cart {
+    background: #fff;
+    border-color: #dd0205;
+    color: #dd0205;
+    font-weight: 400;
+  }
+  .cfg__btn--cart:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .cfg__assurance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+  }
+  .cfg__assurance-pill {
+    background: #fff;
+    border-radius: 31px;
+    padding: 4px 18px;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.44px;
+    line-height: 17.6px;
+    color: #2c2c2c;
+    white-space: nowrap;
+  }
+
+  .cfg__accordion {
+    display: flex;
+    flex-direction: column;
+  }
+  .cfg__acc {
+    border-bottom: 1px solid var(--color-beige-1);
+  }
+  .cfg__acc:first-child {
+    border-top: 1px solid var(--color-beige-1);
+  }
+  .cfg__acc-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-heading--family);
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--color-beige-2);
+  }
+  .cfg__acc-sum::-webkit-details-marker {
+    display: none;
+  }
+  .cfg__acc-icon::after {
+    content: '+';
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--color-beige-2);
+  }
+  .cfg__acc[open] .cfg__acc-icon::after {
+    content: '–';
+  }
+  .cfg__acc-body {
+    padding-bottom: 24px;
+    margin-top: -8px;
+  }
+  .cfg__acc-list {
+    margin: 0;
+    padding-left: 24px;
+  }
+  .cfg__acc-list li,
+  .cfg__acc-body p {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-beige-2);
+    margin: 0 0 4px;
+  }
+
+  /* Trust bar */
+  .cfg__trustbar {
+    background: #fff;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  .cfg__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    padding: 28px 32px;
+  }
+  .cfg__stat + .cfg__stat {
+    border-left: 1px solid var(--color-line);
+  }
+  .cfg__stat-value {
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 16px;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .cfg__stat-caption {
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    color: var(--color-beige-2);
+    line-height: 1.35;
+  }
+
+  /* Responsive */
+  @media (max-width: 999px) {
+    .cfg__top {
+      flex-direction: column;
+      gap: 32px;
+    }
+    .cfg__gallery {
+      flex-basis: auto;
+      max-width: none;
+      width: 100%;
+      position: static;
+    }
+    .cfg__panel {
+      flex-basis: auto;
+    }
+    .cfg__head {
+      gap: 16px;
+    }
+    .cfg__title {
+      font-size: 36px;
+      line-height: 1.12;
+    }
+  }
+  @media (max-width: 600px) {
+    .cfg__inner {
+      padding-top: 24px;
+      padding-bottom: 56px;
+      gap: 32px;
+    }
+    .cfg__trustbar {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cfg__stat:nth-child(3) {
+      border-left: 0;
+    }
+    .cfg__stat:nth-child(odd) {
+      border-left: 0;
+    }
+    .cfg__stat:nth-child(even) {
+      border-left: 1px solid var(--color-line);
+    }
+    .cfg__stat:nth-child(n + 3) {
+      border-top: 1px solid var(--color-line);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  function initCfg(root) {
+    var dataEl = root.querySelector('[data-variants]');
+    if (!dataEl) return;
+    var variants;
+    try { variants = JSON.parse(dataEl.textContent); } catch (e) { return; }
+
+    var prices = {};
+    var pricesEl = root.querySelector('[data-variant-prices]');
+    if (pricesEl) { try { prices = JSON.parse(pricesEl.textContent); } catch (e) {} }
+
+    var typeImages = null;
+    var typeEl = root.querySelector('[data-type-images]');
+    if (typeEl) { try { typeImages = JSON.parse(typeEl.textContent); } catch (e) {} }
+
+    var idInput = root.querySelector('[data-variant-id]');
+    var priceEl = root.querySelector('[data-price]');
+    var addBtn = root.querySelector('[data-add]');
+    var buyBtn = root.querySelector('[data-buy-now]');
+    var groups = root.querySelectorAll('[data-option-group]');
+    var labelAdd = root.getAttribute('data-label-add') || 'Add to cart';
+    var labelSold = root.getAttribute('data-label-sold') || 'Sold out';
+
+    function selected() {
+      var vals = [];
+      groups.forEach(function (g) {
+        var c = g.querySelector('input:checked');
+        vals.push(c ? c.value : null);
+      });
+      return vals;
+    }
+    function findVariant(vals) {
+      return variants.filter(function (v) {
+        return v.options.every(function (o, i) { return o === vals[i]; });
+      })[0];
+    }
+    function refreshAvailability(vals) {
+      groups.forEach(function (g, gi) {
+        g.querySelectorAll('input[data-option-input]').forEach(function (input) {
+          var probe = vals.slice();
+          probe[gi] = input.value;
+          var ok = variants.some(function (v) {
+            if (!v.available) return false;
+            return v.options.every(function (o, i) { return probe[i] == null || o === probe[i]; });
+          });
+          input.parentNode.classList.toggle('is-unavailable', !ok);
+        });
+      });
+    }
+    function update() {
+      var vals = selected();
+      refreshAvailability(vals);
+      var v = findVariant(vals);
+      if (v) {
+        if (idInput) idInput.value = v.id;
+        if (priceEl && prices[v.id]) priceEl.textContent = prices[v.id];
+        if (addBtn) {
+          addBtn.disabled = !v.available;
+          addBtn.textContent = v.available ? labelAdd : labelSold;
+        }
+        if (v.featured_media && v.featured_media.preview_image) {
+          var img = root.querySelector('[data-main-image]');
+          if (img) img.src = v.featured_media.preview_image.src;
+        }
+      }
+      // Switch the hero image by filter type (X4 CPL vs Dark CPL) using the
+      // alt-tagged product media.
+      var mainImg = root.querySelector('[data-main-image]');
+      if (mainImg && typeImages) {
+        var isDark = vals.some(function (val) { return val && /dark/i.test(val); });
+        var url = isDark ? typeImages.dark : typeImages.x4;
+        if (url) mainImg.src = url;
+      }
+    }
+
+    root.querySelectorAll('input[data-option-input]').forEach(function (i) {
+      i.addEventListener('change', update);
+    });
+    root.querySelectorAll('[data-thumb]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        var img = root.querySelector('[data-main-image]');
+        if (img && t.getAttribute('data-full')) {
+          img.src = t.getAttribute('data-full');
+          img.alt = t.getAttribute('data-alt') || '';
+        }
+        root.querySelectorAll('[data-thumb]').forEach(function (o) { o.classList.remove('is-active'); });
+        t.classList.add('is-active');
+      });
+    });
+
+    if (buyBtn && idInput) {
+      buyBtn.addEventListener('click', function () {
+        buyBtn.disabled = true;
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: idInput.value, quantity: 1 })
+        }).then(function (r) {
+          if (r.ok) { window.location.href = '/checkout'; }
+          else { buyBtn.disabled = false; }
+        }).catch(function () { buyBtn.disabled = false; });
+      });
+    }
+
+    update();
+  }
+
+  function initAllCfg() {
+    document.querySelectorAll('.cfg[data-product]').forEach(initCfg);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllCfg);
+  } else {
+    initAllCfg();
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [
+    { "type": "text", "id": "subtitle", "label": "t:labels.subtitle" },
+    { "type": "image_picker", "id": "award_image", "label": "t:labels.award_image", "info": "Replaces the placeholder stamp at the top-right of the hero." },
+    { "type": "text", "id": "award_text", "label": "t:labels.eyebrow", "default": "Best Circular Polarizer 2026" },
+    { "type": "text", "id": "size_option_name", "label": "t:labels.size_option", "default": "Filter size" },
+    { "type": "text", "id": "filter_type_helper", "label": "t:labels.body", "default": "X4 CPL: pure polarizer — 1-stop light loss. Everyday polarization." },
+    { "type": "text", "id": "size_helper", "label": "t:labels.body", "default": "Dark CPL available 46–105mm · Size options update with type selection" },
+    { "type": "text", "id": "price_subtext", "label": "t:labels.body", "default": "Price updates with selection · Free shipping · In stock" },
+    { "type": "header", "content": "t:general.text" },
+    { "type": "text", "id": "pill_1", "label": "t:labels.label", "default": "In stock" },
+    { "type": "text", "id": "pill_2", "label": "t:labels.label", "default": "Free shipping" },
+    { "type": "text", "id": "pill_3", "label": "t:labels.label", "default": "25-year guarantee" },
+    { "type": "checkbox", "id": "show_trust_bar", "label": "t:labels.show_payment_icons", "default": true },
+    { "type": "text", "id": "tb1_value", "label": "t:labels.label", "default": "47.18%" },
+    { "type": "text", "id": "tb1_caption", "label": "t:labels.caption", "default": "Light transmission — #1 of any CPL on the market." },
+    { "type": "text", "id": "tb2_value", "label": "t:labels.label", "default": "MRC16" },
+    { "type": "text", "id": "tb2_caption", "label": "t:labels.caption", "default": "Multi-resistant nano coatings" },
+    { "type": "text", "id": "tb3_value", "label": "t:labels.label", "default": "14mm" },
+    { "type": "text", "id": "tb3_caption", "label": "t:labels.caption", "default": "Zero vignetting on full-frame ultra-wide lenses" },
+    { "type": "text", "id": "tb4_value", "label": "t:labels.label", "default": "25-year guarantee" },
+    { "type": "text", "id": "tb4_caption", "label": "t:labels.caption", "default": "$49 flat-rate repair for any damage" }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

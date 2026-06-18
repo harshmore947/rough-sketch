@@ -1,0 +1,254 @@
+{% comment %}
+  Band 3 (redesign) — "A winning design proven by outdoor photographers."
+
+  Feature Diagram: a centered heading + subtext over a horizontally-scrolling
+  carousel of product cards, with a prev/next control cluster and a scrubber
+  indicator. Pixel-matched to Figma node 1:185 ("Feature Diagram").
+
+  Heading is read from product.metafields.x4page.feature_heading when present,
+  otherwise from the section settings (which carry the Figma defaults). Cards
+  are theme blocks (`diagram-card`); the preset/template ships the three Figma
+  cards with bundled default imagery.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign heading = mf.feature_heading.value | default: section.settings.heading %}
+{% assign accent = section.settings.heading_accent %}
+{% assign subtext = section.settings.subtext %}
+
+{%- if accent != blank and heading contains accent -%}
+  {%- capture accent_html -%}<span class="fd__accent">{{ accent }}</span>{%- endcapture -%}
+  {%- assign heading_html = heading | replace: accent, accent_html -%}
+{%- else -%}
+  {%- assign heading_html = heading -%}
+{%- endif -%}
+
+<div class="fd full-width" data-carousel>
+  <div class="fd__inner">
+    {%- if heading != blank or subtext != blank -%}
+      <header class="fd__head">
+        {%- if heading != blank -%}
+          <h2 class="fd__heading">{{ heading_html }}</h2>
+        {%- endif -%}
+        {%- if subtext != blank -%}
+          <p class="fd__subtext">{{ subtext }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="fd__carousel">
+      <div class="fd__viewport" data-carousel-viewport>
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+
+    {% render 'carousel-controls' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .fd {
+    /* Figma: linear gradient #f5f5f7 -> #fff, solid until 41.741% */
+    background: linear-gradient(to bottom, var(--color-surface) 41.741%, var(--color-background) 100.2%);
+    /* Gutter that aligns the 1200px content column to the Figma 120px frame
+       padding (at 1440px viewport) and the left edge of the bleeding carousel. */
+    --fd-gutter: clamp(20px, calc((100vw - 1200px) / 2), 120px);
+    --fd-card-w: min(590px, 85vw);
+  }
+  .fd__inner {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    /* Figma frame: 0 top, 99px bottom; horizontal gutters handled per child. */
+    padding-bottom: clamp(56px, 8vw, 99px);
+  }
+
+  /* ---- Heading + subtext ---- */
+  .fd__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-inline: var(--fd-gutter);
+  }
+  .fd__heading {
+    margin: 0;
+    max-width: 564px;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.1rem + 2.9vw, 48px);
+    line-height: 1.1667; /* 56 / 48 */
+    letter-spacing: 0;
+    color: var(--color-ink);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .fd__accent {
+    color: var(--color-accent);
+  }
+  .fd__subtext {
+    margin: 0;
+    max-width: 544px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+
+  /* ---- Carousel ---- */
+  .fd__carousel {
+    width: 100%;
+  }
+  .fd__viewport {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    /* Centre the focused card; the first card starts centred. */
+    padding-inline: calc((100% - var(--fd-card-w)) / 2);
+    scroll-padding-inline: calc((100% - var(--fd-card-w)) / 2);
+    /* let card shadows / focus rings breathe without clipping vertically */
+    padding-block: 4px;
+  }
+  .fd__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  /* content_for wraps each block in .shopify-block; make it transparent so the
+     card is the real flex child. */
+  .fd__viewport > .shopify-block {
+    display: contents;
+  }
+
+  .fd-card {
+    flex: 0 0 var(--fd-card-w);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .fd-card__media {
+    width: 100%;
+    aspect-ratio: 590 / 550;
+    border-radius: 25px;
+    overflow: hidden;
+  }
+  .fd-card__img {
+    width: 100%;
+    height: 100%;
+  }
+  .fd-card__media--cover .fd-card__img {
+    object-fit: cover;
+  }
+  .fd-card__media--contain {
+    background: #fff;
+  }
+  .fd-card__media--contain .fd-card__img {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .fd-card__placeholder {
+    object-fit: cover;
+    background: color-mix(in srgb, currentcolor 5%, transparent);
+  }
+  .fd-card__text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 430px;
+    text-align: center;
+    color: var(--color-ink-2);
+  }
+  .fd-card__title {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 24px);
+    line-height: 1.25;
+    color: var(--color-ink-2);
+  }
+  .fd-card__caption {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 749px) {
+    .fd__inner {
+      gap: 20px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.feature_diagram",
+  "blocks": [{ "type": "diagram-card" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "A winning design proven by outdoor photographers."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "winning design"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "t:labels.subheading",
+      "default": "Precision machined from high-quality brass. Built to withstand a lifetime of use in extreme wind, salt water, dust — even with gloves in cold conditions."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:x4.feature_diagram",
+      "blocks": [
+        {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_1",
+            "media_fit": "contain",
+            "title": "#1 Light Transmission",
+            "caption": "Fastest CPL on the market"
+          }
+        },
+        {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_2",
+            "media_fit": "cover",
+            "title": "Polarizer Guides",
+            "caption": "Set your polarization once. The engraved symbols tell you exactly where to return."
+          }
+        },
+        {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_3",
+            "media_fit": "cover",
+            "title": "SCHOTT Superwhite B270® optical glass",
+            "caption": "Repel dirt, water and debris"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

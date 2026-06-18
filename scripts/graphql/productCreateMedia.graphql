@@ -1,0 +1,20 @@
+mutation ProductCreateMedia($productId: ID!, $media: [CreateMediaInput!]!) {
+  productCreateMedia(productId: $productId, media: $media) {
+    media {
+      alt
+      mediaContentType
+      status
+      ... on MediaImage {
+        id
+      }
+    }
+    mediaUserErrors {
+      field
+      message
+      code
+    }
+    product {
+      id
+    }
+  }
+}

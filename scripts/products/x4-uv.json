@@ -1,0 +1,14 @@
+{
+  "handle": "x4-uv",
+  "title": "X4 UV",
+  "vendor": "X4",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "tags": ["uv", "protection", "x4", "filter"],
+  "descriptionHtml": "<p>An everyday UV protection filter with multi-coated glass that stays on your lens to guard the front element from dust, moisture and scratches.</p>",
+  "options": [
+    { "name": "Size", "values": ["49mm", "52mm", "58mm", "67mm", "72mm", "77mm", "82mm"] }
+  ],
+  "basePrice": "79.00",
+  "priceBySize": { "82mm": "99.00" }
+}

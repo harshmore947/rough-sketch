@@ -1,0 +1,80 @@
+{% doc %}
+  Renders a minimal product tile: image + title + type, linking to the product.
+  Prefers the "X4 CPL" alt-tagged media as the thumbnail.
+
+  @param {product} product - The product to render.
+
+  @example
+  {% render 'product-card', product: product %}
+{% enddoc %}
+
+{% if product %}
+  {%- liquid
+    assign primary = product.featured_media
+    for m in product.media
+      if m.alt == 'X4 CPL'
+        assign primary = m
+        break
+      endif
+    endfor
+  -%}
+  <a class="pcard" href="{{ product.url }}">
+    <div class="pcard__media">
+      {%- if primary -%}
+        {{ primary | image_url: width: 772 | image_tag: alt: product.title, loading: 'lazy', class: 'pcard__img', widths: '300, 500, 772', sizes: '(max-width: 749px) 80vw, 360px' }}
+      {%- else -%}
+        {{ 'product-2' | placeholder_svg_tag: 'pcard__img pcard__ph' }}
+      {%- endif -%}
+    </div>
+    <div class="pcard__text">
+      <span class="pcard__title">{{ product.title }}</span>
+      {%- if product.type != blank -%}<span class="pcard__type">{{ product.type }}</span>{%- endif -%}
+    </div>
+  </a>
+{% endif %}
+
+{% stylesheet %}
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pcard__media {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .pcard__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .pcard:hover .pcard__img {
+    transform: scale(1.03);
+  }
+  .pcard__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pcard__title {
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+  .pcard__type {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+{% endstylesheet %}

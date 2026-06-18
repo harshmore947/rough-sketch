@@ -1,0 +1,90 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Back to shopping"
+  },
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment"
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Cart",
+    "update": "Update",
+    "remove": "Remove"
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "collections": {
+    "title": "Collections"
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search articles, pages, or products",
+    "submit": "Search",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "x4": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "price_from_html": "From {{ price }}",
+      "select_size": "Select a size",
+      "size": "Size",
+      "format": "Format",
+      "mount_type": "Mount type",
+      "buy_now": "Buy now",
+      "view_details": "View details",
+      "quantity": "Quantity",
+      "thumbnail": "Show image {{ index }}"
+    },
+    "general": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "header": {
+      "navigation": "Primary",
+      "cart": "Cart",
+      "announcement": "Announcement",
+      "search": "Search",
+      "account": "Account",
+      "breadcrumb": "Breadcrumb"
+    },
+    "breadcrumb": {
+      "home": "Home",
+      "cart": "Cart",
+      "account": "Account"
+    },
+    "trade_in": {
+      "email_placeholder": "Enter your email",
+      "submit": "Get my quote",
+      "success": "Thanks — we'll be in touch with your trade-in quote."
+    }
+  }
+}

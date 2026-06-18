@@ -1,0 +1,158 @@
+/*
+ * X4 CPL landing page — composes the product hero with the marketing bands.
+ * Assigned automatically to the flagship product via `templateSuffix: "x4-cpl"`
+ * set during `node scripts/seed.mjs`. Marketing content is read from
+ * product.metafields.x4.* by each section.
+ */
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "settings": {}
+    },
+    "feature_diagram": {
+      "type": "feature-diagram",
+      "blocks": {
+        "card_1": {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_1",
+            "media_fit": "contain",
+            "title": "#1 Light Transmission",
+            "caption": "Fastest CPL on the market"
+          }
+        },
+        "card_2": {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_2",
+            "media_fit": "cover",
+            "title": "Polarizer Guides",
+            "caption": "Set your polarization once. The engraved symbols tell you exactly where to return."
+          }
+        },
+        "card_3": {
+          "type": "diagram-card",
+          "settings": {
+            "default_image": "image_3",
+            "media_fit": "cover",
+            "title": "SCHOTT Superwhite B270® optical glass",
+            "caption": "Repel dirt, water and debris"
+          }
+        }
+      },
+      "block_order": ["card_1", "card_2", "card_3"],
+      "settings": {}
+    },
+    "no_vignetting": {
+      "type": "no-vignetting",
+      "settings": {}
+    },
+    "built_for_field": {
+      "type": "built-for-field",
+      "blocks": {
+        "card_1": {
+          "type": "field-card",
+          "settings": {
+            "default_image": "image_1",
+            "title": "WEATHER-SEALED X4 CPL",
+            "body": "Filters are designed for years of regular use in the field. Each filter completes the weather-sealing of your lens — withstanding extreme wind, salt water, dust and abrasive elements and conditions."
+          }
+        },
+        "card_2": {
+          "type": "field-card",
+          "settings": {
+            "default_image": "image_2",
+            "title": "nanotec® Nano Coating",
+            "body": "Each filter incorporates our state-of-the-art nanotec® Nano Coating technology which repels dirt, water and other debris by beading up on the surface rather than absorbing and smearing."
+          }
+        }
+      },
+      "block_order": ["card_1", "card_2"],
+      "settings": {}
+    },
+    "angle_memory": {
+      "type": "angle-memory",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Rotate to your perfect angle",
+            "text": "Look through the viewfinder. Rotate the filter until you achieve the polarization you want."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Note the triangle position",
+            "text": "Note which symbol sits at the top of the frame. That is your position."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Return to it every time",
+            "text": "When switching from horizontal to vertical composition, rotate back to the same symbol. Consistent polarization. No viewfinder needed."
+          }
+        }
+      },
+      "block_order": ["step_1", "step_2", "step_3"],
+      "settings": {}
+    },
+    "dark_cpl": {
+      "type": "dark-cpl",
+      "settings": {}
+    },
+    "full_bleed": {
+      "type": "full-bleed-image",
+      "settings": {}
+    },
+    "charts": {
+      "type": "charts",
+      "settings": {}
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "p1": { "type": "photographer-card", "settings": { "featured": true, "default_image": "image_1", "eyebrow": "Featured", "name": "Art Wolfe", "meta": "National Geographic · Wildlife · 40+ years" } },
+        "p2": { "type": "photographer-card", "settings": { "default_image": "image_2", "name": "Will Burrard-Lucas", "meta": "BBC Wildlife · African safari" } },
+        "p3": { "type": "photographer-card", "settings": { "default_image": "image_3", "name": "Erin Babnik", "meta": "Landscape · Fine art · International" } },
+        "p4": { "type": "photographer-card", "settings": { "default_image": "image_4", "name": "Marc Muench", "meta": "Outdoor · Commercial · Fine art" } },
+        "p5": { "type": "photographer-card", "settings": { "default_image": "image_5", "name": "Jay Goodrich", "meta": "Outdoor · Adventure · Published" } }
+      },
+      "block_order": ["p1", "p2", "p3", "p4", "p5"],
+      "settings": {}
+    },
+    "quote_banner": {
+      "type": "quote-banner",
+      "settings": {}
+    },
+    "related_products": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "shop_the_range": {
+      "type": "shop-the-range",
+      "settings": {}
+    },
+    "trade_in": {
+      "type": "trade-in",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "feature_diagram",
+    "no_vignetting",
+    "angle_memory",
+    "dark_cpl",
+    "full_bleed",
+    "charts",
+    "built_for_field",
+    "testimonials",
+    "quote_banner",
+    "related_products",
+    "shop_the_range",
+    "trade_in"
+  ]
+}

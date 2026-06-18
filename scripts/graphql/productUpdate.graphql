@@ -1,0 +1,13 @@
+mutation ProductUpdate($product: ProductUpdateInput!) {
+  productUpdate(product: $product) {
+    product {
+      id
+      handle
+      productType
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}

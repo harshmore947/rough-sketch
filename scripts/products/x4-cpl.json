@@ -1,0 +1,25 @@
+{
+  "handle": "x4-cpl",
+  "title": "X4 CPL · Threaded",
+  "mountLabel": "Threaded",
+  "subtitle": "The world's most colour neutral CPL. Also available as Dark CPL — polarization and density combined in one filter.",
+  "vendor": "Breakthrough",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "templateSuffix": "x4-cpl",
+  "tags": ["cpl", "x4", "threaded", "polarizer"],
+  "descriptionHtml": "<p>X4 CPL Threaded — a precision circular polarizer machined from brass, with SCHOTT Superwhite B270 optical glass and 16-layer nanotec coatings. The most colour-neutral CPL on the market.</p>",
+  "options": [
+    { "name": "Filter type", "values": ["X4 CPL", "Dark CPL 3-stop", "Dark CPL 6-stop", "Dark CPL 10-stop"] },
+    { "name": "Filter size", "values": ["39mm", "43mm", "46mm", "49mm", "52mm", "55mm", "58mm", "60mm", "62mm", "67mm", "72mm", "77mm", "82mm", "86mm", "95mm", "105mm", "112mm"] }
+  ],
+  "filterSizes": {
+    "X4 CPL": ["39mm", "43mm", "46mm", "49mm", "52mm", "55mm", "58mm", "60mm", "62mm", "67mm", "72mm", "77mm", "82mm", "86mm", "95mm", "105mm", "112mm"],
+    "Dark CPL 3-stop": ["46mm", "49mm", "52mm", "55mm", "58mm", "60mm", "62mm", "67mm", "72mm", "77mm", "82mm", "86mm", "95mm", "105mm"],
+    "Dark CPL 6-stop": ["46mm", "49mm", "52mm", "55mm", "58mm", "60mm", "62mm", "67mm", "72mm", "77mm", "82mm", "86mm", "95mm", "105mm"],
+    "Dark CPL 10-stop": ["46mm", "49mm", "52mm", "55mm", "58mm", "60mm", "62mm", "67mm", "72mm", "77mm", "82mm", "86mm", "95mm", "105mm"]
+  },
+  "basePrice": "109.00",
+  "priceByType": { "Dark CPL 3-stop": "20.00", "Dark CPL 6-stop": "30.00", "Dark CPL 10-stop": "40.00" },
+  "priceBySize": { "77mm": "10.00", "82mm": "20.00", "86mm": "30.00", "95mm": "50.00", "105mm": "80.00", "112mm": "110.00" }
+}

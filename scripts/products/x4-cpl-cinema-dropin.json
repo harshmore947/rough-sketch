@@ -1,0 +1,25 @@
+{
+  "handle": "x4-cpl-cinema-dropin",
+  "title": "X4 CPL · Cinema Drop-in",
+  "mountLabel": "Cinema Drop-in",
+  "subtitle": "The X4 CPL as a cinema drop-in — colour-neutral polarization for matte boxes on set.",
+  "vendor": "Breakthrough",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "templateSuffix": "x4-cpl",
+  "tags": ["cpl", "x4", "drop-in", "cinema", "polarizer"],
+  "descriptionHtml": "<p>X4 CPL Cinema Drop-in — colour-neutral polarization sized for cinema matte-box systems.</p>",
+  "options": [
+    { "name": "Filter type", "values": ["X4 CPL", "Dark CPL 3-stop", "Dark CPL 6-stop", "Dark CPL 10-stop"] },
+    { "name": "Filter size", "values": ["4x5.65", "6x6", "138mm"] }
+  ],
+  "filterSizes": {
+    "X4 CPL": ["4x5.65", "6x6", "138mm"],
+    "Dark CPL 3-stop": ["4x5.65", "6x6", "138mm"],
+    "Dark CPL 6-stop": ["4x5.65", "6x6", "138mm"],
+    "Dark CPL 10-stop": ["4x5.65", "6x6", "138mm"]
+  },
+  "basePrice": "199.00",
+  "priceByType": { "Dark CPL 3-stop": "20.00", "Dark CPL 6-stop": "30.00", "Dark CPL 10-stop": "40.00" },
+  "priceBySize": { "6x6": "40.00", "138mm": "80.00" }
+}

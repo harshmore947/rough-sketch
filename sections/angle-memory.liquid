@@ -1,0 +1,311 @@
+{% comment %}
+  Band — "Your filter remembers the perfect angle." (Polarizer Guide)
+  A rounded two-column card: a dark looping-dial panel on the left and a white
+  explainer on the right (centred heading, intro, "HOW IT WORKS" numbered steps
+  with dividers, and a callout). Pixel-matched to Figma node 1:233.
+
+  Steps come from product.metafields.x4page.angle_steps (metaobjects) when
+  present, otherwise from theme `step` blocks.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign heading = mf.angle_heading.value | default: section.settings.heading %}
+{% assign accent = section.settings.heading_accent %}
+{% assign dial = mf.angle_dial_image.value | default: section.settings.dial_image %}
+{% assign steps = mf.angle_steps.value %}
+
+{%- if accent != blank and heading contains accent -%}
+  {%- capture accent_html -%}<span class="pg__accent">{{ accent }}</span>{%- endcapture -%}
+  {%- assign heading_html = heading | replace: accent, accent_html -%}
+{%- else -%}
+  {%- assign heading_html = heading -%}
+{%- endif -%}
+
+<div class="pg full-width">
+  <div class="pg__inner">
+    <div class="pg__card">
+      <div class="pg__left">
+        {% if dial %}
+          {{ dial | image_url: width: 1100 | image_tag: alt: heading, loading: 'lazy', class: 'pg__dial' }}
+        {% else %}
+          <img class="pg__dial" src="{{ 'angle-dial.jpg' | asset_url }}" alt="{{ heading | escape }}" loading="lazy" width="1100" height="1514">
+        {% endif %}
+      </div>
+
+      <div class="pg__right">
+        {% if heading != blank or section.settings.intro != blank %}
+          <div class="pg__head">
+            {% if heading != blank %}
+              <h2 class="pg__title">{{ heading_html }}</h2>
+            {% endif %}
+            {% if section.settings.intro != blank %}
+              <p class="pg__intro">{{ section.settings.intro }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="pg__how">
+          {% if section.settings.eyebrow != blank %}
+            <span class="pg__eyebrow">{{ section.settings.eyebrow }}</span>
+          {% endif %}
+
+          <ol class="pg__steps">
+            {% if steps != blank %}
+              {% for step in steps %}
+                <li class="step">
+                  <span class="step__num"></span>
+                  <div class="step__text">
+                    <h3 class="step__title">{{ step.title }}</h3>
+                    <p class="step__body">{{ step.text }}</p>
+                  </div>
+                </li>
+              {% endfor %}
+            {% else %}
+              {% content_for 'blocks' %}
+            {% endif %}
+          </ol>
+
+          {% if section.settings.callout != blank %}
+            <div class="pg__callout">
+              <div class="pg__callout-box">{{ section.settings.callout }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .pg {
+    background: var(--color-surface);
+  }
+  .pg__inner {
+    padding: clamp(40px, 8vw, 120px) clamp(20px, 8vw, 120px);
+  }
+  .pg__card {
+    max-width: 1200px;
+    margin-inline: auto;
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* Left — dark dial panel */
+  .pg__left {
+    flex: 1 1 589px;
+    background: #131311;
+    border-radius: 25px;
+    overflow: hidden;
+  }
+  .pg__dial {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Right — white explainer */
+  .pg__right {
+    flex: 1 1 569px;
+    min-width: 0;
+    background: #fff;
+    border-radius: 25px;
+    padding: 56px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 64px;
+  }
+  .pg__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .pg__title {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: clamp(28px, 1.4rem + 1.4vw, 36px);
+    line-height: 1.15;
+    color: var(--color-ink);
+    text-align: center;
+  }
+  .pg__accent {
+    display: block;
+    color: var(--color-accent);
+  }
+  .pg__intro {
+    margin: 0;
+    max-width: 410px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+
+  .pg__how {
+    display: flex;
+    flex-direction: column;
+  }
+  .pg__eyebrow {
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    line-height: 16px;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 32px;
+  }
+
+  .pg__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+  }
+  .pg__steps .step {
+    counter-increment: step;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .pg__steps .step + .step {
+    margin-top: 28px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 28px;
+  }
+  /* When rendered as theme blocks, each step is wrapped in .shopify-block, so
+     the adjacent-sibling rule above can't match — put the divider on the
+     wrapper siblings instead. */
+  .pg__steps > .shopify-block + .shopify-block {
+    margin-top: 28px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 28px;
+  }
+  .step__num {
+    flex: none;
+    width: 28px;
+    padding-top: 2px;
+    text-align: center;
+    font-family: var(--font-heading--family);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--color-beige-1);
+  }
+  .step__num::before {
+    content: counter(step);
+  }
+  .step__text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .step__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .step__body {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+
+  .pg__callout {
+    margin-top: 28px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 28px;
+  }
+  .pg__callout-box {
+    background: var(--color-surface);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 860px) {
+    .pg__card {
+      flex-direction: column;
+    }
+    .pg__left {
+      aspect-ratio: 589 / 600;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.angle_memory",
+  "blocks": [{ "type": "step" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Your filter remembers the perfect angle."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "the perfect angle."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "t:labels.subheading",
+      "default": "4 Polarization Guide Symbols on the outside of the frame. Set your polarization once. Return to it every time."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "How it works"
+    },
+    {
+      "type": "textarea",
+      "id": "callout",
+      "label": "t:labels.callout",
+      "default": "High-contrast markings are visible in any lighting. No viewfinder needed — adjust polarization instantly, even in the dark."
+    },
+    {
+      "type": "image_picker",
+      "id": "dial_image",
+      "label": "t:labels.dial_image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:x4.angle_memory",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Rotate to your perfect angle", "text": "Look through the viewfinder. Rotate the filter until you achieve the polarization you want." } },
+        { "type": "step", "settings": { "title": "Note the triangle position", "text": "Note which symbol sits at the top of the frame. That is your position." } },
+        { "type": "step", "settings": { "title": "Return to it every time", "text": "When switching from horizontal to vertical composition, rotate back to the same symbol. Consistent polarization. No viewfinder needed." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

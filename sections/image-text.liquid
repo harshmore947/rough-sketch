@@ -1,0 +1,107 @@
+{% comment %}
+  Band 4 — "No vignetting down to 14mm…": heading + body + a large image.
+  Reads x4.vignette_* metafields with section-setting fallbacks.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign heading = mf.vignette_heading.value | default: section.settings.heading %}
+{% assign image = mf.vignette_image.value | default: section.settings.image %}
+{% assign full_bleed = section.settings.full_bleed_image %}
+
+{% capture media_html %}
+  {% if image %}
+    {{ image | image_url: width: 2000 | image_tag: alt: heading, loading: 'lazy', class: 'image-text__img', sizes: '100vw', widths: '600, 900, 1200, 1600, 2000' }}
+  {% else %}
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'image-text__placeholder' }}
+  {% endif %}
+{% endcapture %}
+
+<div class="image-text">
+  <div class="image-text__head">
+    {% if heading != blank %}
+      <h2 class="section-heading image-text__heading">{{ heading }}</h2>
+    {% endif %}
+    {% if mf.vignette_body.value != blank %}
+      <div class="image-text__body">{{ mf.vignette_body.value | newline_to_br }}</div>
+    {% elsif section.settings.body != blank %}
+      <div class="image-text__body">{{ section.settings.body }}</div>
+    {% endif %}
+  </div>
+
+  {% unless full_bleed %}
+    <div class="image-text__media">{{ media_html }}</div>
+  {% endunless %}
+</div>
+
+{% if full_bleed %}
+  <div class="image-text__media image-text__media--bleed full-width">{{ media_html }}</div>
+{% endif %}
+
+{% stylesheet %}
+  .image-text {
+    padding-block: var(--section-spacing-block) 0;
+    text-align: center;
+  }
+  .image-text__head {
+    max-width: 46rem;
+    margin-inline: auto;
+    margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  }
+  .image-text__heading {
+    margin-bottom: 1rem;
+  }
+  .image-text__body {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+  .image-text__media {
+    border-radius: calc(var(--style-border-radius-inputs) * 2);
+    overflow: hidden;
+  }
+  .image-text__media--bleed {
+    border-radius: 0;
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+  .image-text__img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .image-text__placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.image_text",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "No vignetting down to 14mm on ultra-wide angle lenses."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "t:labels.body",
+      "default": "<p>An ultra-slim brass frame keeps the glass close to your lens, so you can shoot wide and edge to edge without dark corners.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_bleed_image",
+      "label": "t:labels.full_bleed",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "t:x4.image_text" }]
+}
+{% endschema %}

@@ -1,0 +1,7 @@
+query MetaobjectDefinitionByType($type: String!) {
+  metaobjectDefinitionByType(type: $type) {
+    id
+    type
+    name
+  }
+}

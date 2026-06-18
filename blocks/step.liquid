@@ -1,0 +1,27 @@
+{% doc %}
+  Renders a numbered step (title + text). Fallback inside the angle-memory
+  section when no `x4.angle_steps` metafield list is present. The number is
+  supplied by a CSS counter on the parent list.
+
+  @example
+  {% content_for 'block', type: 'step', id: 'step' %}
+{% enddoc %}
+
+<li class="step" {{ block.shopify_attributes }}>
+  <span class="step__num"></span>
+  <div class="step__text">
+    <h3 class="step__title">{{ block.settings.title }}</h3>
+    <p class="step__body">{{ block.settings.text }}</p>
+  </div>
+</li>
+
+{% schema %}
+{
+  "name": "t:x4.step",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.heading", "default": "Step title" },
+    { "type": "text", "id": "text", "label": "t:labels.text", "default": "Describe this step." }
+  ],
+  "presets": [{ "name": "t:x4.step" }]
+}
+{% endschema %}

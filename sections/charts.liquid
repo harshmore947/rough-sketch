@@ -1,0 +1,436 @@
+{% comment %}
+  Band — "World's most color neutral CPL. 100% Guaranteed." (Colour Neutrality)
+  Centred intro (accent heading + subhead + two paragraphs) above a 2-card
+  carousel: a line-chart card (transmission curve) and a bar-chart card
+  (average transmission vs competitors, data-driven), with prev/next + scrubber
+  controls. Pixel-matched to Figma node 1:345.
+{% endcomment %}
+
+{% assign heading = section.settings.heading %}
+{% assign accent = section.settings.heading_accent %}
+
+{%- if accent != blank and heading contains accent -%}
+  {%- capture accent_html -%}<span class="cn__accent">{{ accent }}</span>{%- endcapture -%}
+  {%- assign heading_html = heading | replace: accent, accent_html -%}
+{%- else -%}
+  {%- assign heading_html = heading -%}
+{%- endif -%}
+
+{%- if section.settings.line_image != blank -%}
+  {%- assign line_src = section.settings.line_image | image_url: width: 1030 -%}
+{%- else -%}
+  {%- assign line_src = 'colour-neutrality-chart.png' | asset_url -%}
+{%- endif -%}
+
+{%- comment -%} Parse the bar data ("Label|value" per line) and find the max. {%- endcomment -%}
+{%- assign bar_lines = section.settings.bars | strip | newline_to_br | split: '<br />' -%}
+{%- assign maxval = 0.0 -%}
+{%- for line in bar_lines -%}
+  {%- assign p = line | split: '|' -%}
+  {%- assign v = p[1] | strip | plus: 0.0 -%}
+  {%- if v > maxval -%}{%- assign maxval = v -%}{%- endif -%}
+{%- endfor -%}
+
+<div class="cn full-width" data-carousel>
+  <div class="cn__inner">
+    <div class="cn__intro">
+      {%- if heading != blank or section.settings.subhead != blank -%}
+        <div class="cn__head">
+          {%- if heading != blank -%}<h2 class="cn__title">{{ heading_html }}</h2>{%- endif -%}
+          {%- if section.settings.subhead != blank -%}<p class="cn__subhead">{{ section.settings.subhead }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if section.settings.intro_1 != blank or section.settings.intro_2 != blank -%}
+        <div class="cn__body">
+          {%- if section.settings.intro_1 != blank -%}<p>{{ section.settings.intro_1 }}</p>{%- endif -%}
+          {%- if section.settings.intro_2 != blank -%}<p>{{ section.settings.intro_2 }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="cn__charts">
+      <div class="cn__carousel">
+        <div class="cn__viewport" data-carousel-viewport>
+          {%- comment -%} Card 1 — line chart {%- endcomment -%}
+          <article class="cn__card cn__card--line" data-carousel-item>
+            <div class="cn__chart">
+              <div class="cn__chart-head">
+                {% if section.settings.line_title != blank %}<h3 class="cn__chart-title">{{ section.settings.line_title }}</h3>{% endif %}
+                {% if section.settings.line_subtitle != blank %}<p class="cn__chart-sub">{{ section.settings.line_subtitle }}</p>{% endif %}
+              </div>
+              <div class="cn__line-img">
+                <img src="{{ line_src }}" alt="{{ section.settings.line_title | escape }}" width="1030" height="220" loading="lazy">
+              </div>
+              <div class="cn__legend">
+                <span class="cn__legend-item"><span class="cn__swatch cn__swatch--x4"></span>Breakthrough X4 CPL</span>
+                <span class="cn__legend-item cn__legend-item--muted"><span class="cn__swatch cn__swatch--solid"></span>Hoya / Canon / Singh-Ray</span>
+                <span class="cn__legend-item cn__legend-item--muted"><span class="cn__swatch cn__swatch--dashed"></span>B+W / Zeiss / Nikon</span>
+              </div>
+            </div>
+            {% if section.settings.line_body != blank %}<div class="cn__card-body">{{ section.settings.line_body }}</div>{% endif %}
+          </article>
+
+          {%- comment -%} Card 2 — bar chart {%- endcomment -%}
+          <article class="cn__card cn__card--bar" data-carousel-item>
+            <div class="cn__chart-head cn__chart-head--bar">
+              {% if section.settings.bar_title != blank %}<h3 class="cn__chart-title">{{ section.settings.bar_title }}</h3>{% endif %}
+              {% if section.settings.bar_subtitle != blank %}<p class="cn__chart-sub">{{ section.settings.bar_subtitle }}</p>{% endif %}
+            </div>
+            <div class="cn__bars">
+              {%- for line in bar_lines -%}
+                {%- assign p = line | split: '|' -%}
+                {%- assign label = p[0] | strip -%}
+                {%- assign value = p[1] | strip -%}
+                {%- assign v = value | plus: 0.0 -%}
+                {%- assign w = 0 -%}
+                {%- if maxval > 0 -%}{%- assign w = v | times: 100.0 | divided_by: maxval -%}{%- endif -%}
+                {%- if label != blank -%}
+                  <span class="cn__bar-label{% if forloop.first %} cn__bar-label--lead{% endif %}">{{ label }}</span>
+                  <span class="cn__bar-track"><span class="cn__bar-fill{% if forloop.first %} cn__bar-fill--lead{% endif %}" style="--w: {{ w }}%"></span></span>
+                  <span class="cn__bar-value{% if forloop.first %} cn__bar-value--lead{% endif %}">{{ value }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            {% if section.settings.bar_body != blank %}<p class="cn__card-body">{{ section.settings.bar_body }}</p>{% endif %}
+          </article>
+        </div>
+      </div>
+
+      {% render 'carousel-controls' %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .cn {
+    background: var(--color-background);
+    --cn-gutter: clamp(20px, calc((100vw - 1200px) / 2), 120px);
+    --cn-card-w: min(791px, calc(100vw - 2 * var(--cn-gutter)));
+  }
+  .cn__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(64px, 9vw, 120px);
+    padding-top: clamp(64px, 9vw, 120px);
+    padding-bottom: clamp(40px, 6vw, 64px);
+  }
+
+  /* Intro */
+  .cn__intro {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    padding-inline: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    text-align: center;
+  }
+  .cn__subhead,
+  .cn__body {
+    max-width: 665px;
+    margin-inline: auto;
+  }
+  .cn__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .cn__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.1rem + 2.9vw, 48px);
+    line-height: 1.1667;
+    color: #000;
+  }
+  .cn__accent {
+    display: block;
+    color: var(--color-accent);
+  }
+  .cn__subhead {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--color-ink-2);
+  }
+  .cn__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .cn__body p {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #000;
+  }
+
+  /* Charts */
+  .cn__charts {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(40px, 5vw, 67px);
+  }
+  .cn__carousel {
+    width: 100%;
+  }
+  .cn__viewport {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    /* Centre the focused card; the first card starts centred. */
+    padding-inline: calc((100% - var(--cn-card-w)) / 2);
+    scroll-padding-inline: calc((100% - var(--cn-card-w)) / 2);
+  }
+  .cn__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .cn__card {
+    flex: 0 0 var(--cn-card-w);
+    scroll-snap-align: center;
+    background: var(--color-surface);
+    border-radius: 25px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .cn__card--bar {
+    gap: 40px;
+  }
+
+  .cn__chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .cn__chart-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .cn__chart-title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .cn__chart-sub {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+  .cn__line-img {
+    width: 100%;
+    height: 216px;
+  }
+  .cn__line-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cn__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  .cn__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-primary--family);
+    font-size: 11px;
+    color: var(--color-ink);
+  }
+  .cn__legend-item--muted {
+    color: var(--color-muted);
+  }
+  .cn__swatch {
+    width: 20px;
+    flex: none;
+  }
+  .cn__swatch--x4 {
+    height: 3px;
+    border-radius: 2px;
+    background: #c0392b;
+  }
+  .cn__swatch--solid {
+    height: 2px;
+    border-radius: 2px;
+    background: #b0b0b8;
+  }
+  .cn__swatch--dashed {
+    height: 0;
+    border-top: 2px dashed #c8c8ce;
+  }
+  .cn__card-body {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+  .cn__card-body :is(p) {
+    margin: 0;
+  }
+  .cn__card-body :is(p) + :is(p) {
+    margin-top: 1em;
+  }
+  .cn__card-body strong,
+  .cn__card-body b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* Bar chart */
+  .cn__chart-head--bar {
+    width: 100%;
+    max-width: 558px;
+    margin-inline: auto;
+  }
+  .cn__bars {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr) 38px;
+    column-gap: 15px;
+    row-gap: 12px;
+    align-items: center;
+    width: 100%;
+    max-width: 660px;
+    margin-inline: auto;
+  }
+  .cn__bar-label {
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    color: var(--color-ink-2);
+    text-align: right;
+  }
+  .cn__bar-label--lead {
+    color: var(--color-ink);
+  }
+  .cn__bar-track {
+    height: 8px;
+    background: #e8e8ed;
+    overflow: hidden;
+  }
+  .cn__bar-fill {
+    display: block;
+    width: var(--w, 0%);
+    height: 100%;
+    background: #b0b0b8;
+  }
+  .cn__bar-fill--lead {
+    background: #c0392b;
+  }
+  .cn__bar-value {
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    line-height: 16px;
+    color: var(--color-ink-2);
+  }
+  .cn__bar-value--lead {
+    color: #c0392b;
+  }
+
+  @media (max-width: 749px) {
+    .cn__bars {
+      grid-template-columns: 96px minmax(0, 1fr) 34px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.charts",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "World's most color neutral CPL. 100% Guaranteed."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "100% Guaranteed."
+    },
+    {
+      "type": "text",
+      "id": "subhead",
+      "label": "t:labels.subheading",
+      "default": "High transmission and true colour neutrality."
+    },
+    {
+      "type": "textarea",
+      "id": "intro_1",
+      "label": "t:labels.body",
+      "default": "Spectrometers measure light transmission across the visible spectrum. A perfectly flat transmission curve yields a perfectly colour neutral filter — there is no such thing, but the X4 CPL comes closer than any other CPL on the market. Guaranteed."
+    },
+    {
+      "type": "textarea",
+      "id": "intro_2",
+      "label": "t:labels.body",
+      "default": "All commercially available CPL filters exhibit a yellow cast. The cause is predictable: off-the-shelf polarizing films designed for LCD panels produce a gradual transmission increase starting around 600nm, spiking into IR. During our research into alternative manufacturing methods, we solved this. The X4 CPL sees a controlled transmission decrease from 600nm onward — no spike, no apparent colour cast. Warm and lively images, straight out of camera."
+    },
+    { "type": "header", "content": "t:labels.line_chart" },
+    { "type": "text", "id": "line_title", "label": "t:labels.heading", "default": "CPL % Transmission: 400–700nm" },
+    { "type": "text", "id": "line_subtitle", "label": "t:labels.subheading", "default": "Breakthrough X4 CPL vs major competitors across the visible spectrum" },
+    { "type": "image_picker", "id": "line_image", "label": "t:labels.image" },
+    {
+      "type": "richtext",
+      "id": "line_body",
+      "label": "t:labels.body",
+      "default": "<p>A perfectly flat transmission curve would yield a perfectly colour neutral result. While no CPL can achieve this, <strong>the X4 CPL has the flattest transmission curve of any polarizer on the market, guaranteed.</strong></p><p>When filter makers use off-the-shelf polarizing films originally designed for LCD panels, it produces a predictable spike at 680nm into IR. During our research into alternative manufacturing methods, we solved this problem. The X4 CPL sees a decline in IR transmission across the visible spectrum and is very well controlled throughout the IR range.</p>"
+    },
+    { "type": "header", "content": "t:labels.bar_chart" },
+    { "type": "text", "id": "bar_title", "label": "t:labels.heading", "default": "Average % Transmission: 400–700nm" },
+    { "type": "text", "id": "bar_subtitle", "label": "t:labels.subheading", "default": "Higher transmission = more light, faster exposures, lower ISO. X4 CPL leads every major brand." },
+    {
+      "type": "textarea",
+      "id": "bars",
+      "label": "t:labels.data",
+      "info": "t:info.bars",
+      "default": "Breakthrough X4 CPL|47.18\nRodenstock HR Digital|43.86\nCanon Drop-In CPL|40.59\nHoya CPL|36.11\nSingh-Ray CPL|35.20\nSigma DG CPL|32.77\nB+W F-Pro E CPL|32.54\nNikon CPL2|31.48\nSony Drop-In CPL|31.00\nZeiss T* CPL|29.98"
+    },
+    {
+      "type": "textarea",
+      "id": "bar_body",
+      "label": "t:labels.body",
+      "default": "Higher light transmission allows more light to pass through to the sensor — faster shutter speeds, sharper images, and lower ISO when shooting video. The X4 CPL features the highest average light transmission of any available CPL without sacrificing polarization efficiency."
+    }
+  ],
+  "presets": [{ "name": "t:x4.charts" }]
+}
+{% endschema %}

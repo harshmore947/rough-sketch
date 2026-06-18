@@ -1,0 +1,57 @@
+{
+  "productHandle": "x4-cpl",
+  "scalars": {
+    "hero_badge": "New · X4 Series",
+    "feature_heading": "A winning design proven by outdoor photographers.",
+    "vignette_heading": "No vignetting down to 14mm on ultra-wide angle lenses.",
+    "vignette_body": "An ultra-slim brass frame keeps the glass close to your lens, so you can shoot wide and edge to edge without dark corners.",
+    "angle_heading": "Your filter remembers the perfect angle.",
+    "polarization_heading": "Polarization and density. One filter.",
+    "polarization_caption": "Dark CPL 5-stop",
+    "charts_heading": "World's most color-neutral CPL. 100% guaranteed.",
+    "charts_subtext": "Independently measured transmission across the full visible spectrum, 400–700nm.",
+    "durability_heading": "Repels dust and moisture. Delivers for decades.",
+    "durability_label_before": "Weather-sealed",
+    "durability_label_after": "Standard filter",
+    "testimonials_heading": "Trusted by internationally acclaimed photographers.",
+    "quote_text": "The circular polarizer to beat.",
+    "quote_attribution": "— Outdoor Photographer",
+    "kit_heading": "Complete your kit.",
+    "tradein_heading": "Already have a CPL? Trade it in.",
+    "tradein_body": "Send us your old polarizer and we'll credit you toward an X4. Enter your email to start."
+  },
+  "featureCards": [
+    { "handle": "x4-feat-light", "label": "#1 light transmission", "caption": "Loses less light than any competing CPL, so your shutter speed stays fast.", "accent": true },
+    { "handle": "x4-feat-guides", "label": "Polarizer guides", "caption": "Etched index marks let you dial in and repeat the exact same angle." },
+    { "handle": "x4-feat-sealed", "label": "Weather-sealed brass", "caption": "A traction frame and sealed glass shrug off dust, water and drops." }
+  ],
+  "accordion": [
+    { "handle": "x4-acc-features", "heading": "Features", "open": true, "content": "Glass: SCHOTT Superwhite B270 optical glass, made in Germany\nAverage transmission (400–700nm): 47.18% — #1 of any CPL on the market\nCoatings: nanotec Nano Coating technology, MRC16 multi-resistant coating, 16 layers\nFrame: Precision machined from high-quality brass\nFrame colour code: Red — identify filter type at a glance\nPolariser guide symbols: 4 engraved symbols on outer frame ring\nThread pitch: Industry standard" },
+    { "handle": "x4-acc-included", "heading": "What's Included", "open": false, "content": "X4 CPL filter\nFront and rear protective caps\nMicrofibre cleaning cloth\nProtective filter case" },
+    { "handle": "x4-acc-compat", "heading": "Compatibility", "open": false, "content": "Fits any lens with a matching front thread, 39–112mm\nStacks with X4 ND and X4 UV filters\nWorks with standard and ultra-wide lenses" },
+    { "handle": "x4-acc-works", "heading": "Works Well With", "open": false, "content": "Landscape and seascape photography\nArchitecture and cityscapes\nAny scene with glare, reflections or haze" }
+  ],
+  "trustBadges": [
+    { "handle": "x4-badge-warranty", "label": "Lifetime warranty", "caption": "25-year guarantee" },
+    { "handle": "x4-badge-ships", "label": "Free shipping", "caption": "On orders over $50" },
+    { "handle": "x4-badge-returns", "label": "30-day returns", "caption": "No questions asked" },
+    { "handle": "x4-badge-tested", "label": "Independently tested", "caption": "Lab-verified neutrality" }
+  ],
+  "steps": [
+    { "handle": "x4-step-1", "title": "Return to your perfect angle", "text": "Rotate until the glare disappears, then note the mark." },
+    { "handle": "x4-step-2", "title": "Note the triangle position", "text": "The etched triangle records your rotation at a glance." },
+    { "handle": "x4-step-3", "title": "Repeat it every time", "text": "Re-create the same polarization on every frame and lens." }
+  ],
+  "chartCards": [
+    { "handle": "x4-chart-transmission", "title": "CPL % transmission 400–700nm", "chart_type": "line", "data": "X4:99, Brand A:92, Brand B:88, Brand C:84" },
+    { "handle": "x4-chart-average", "title": "Average % transmission", "chart_type": "bar", "data": "X4:99, Brand A:93, Brand B:90, Brand C:86, Brand D:82" }
+  ],
+  "testimonials": [
+    { "handle": "x4-tm-jw", "name": "Jay Wallis", "role": "Landscape photographer", "quote": "It's the only polarizer I pack." },
+    { "handle": "x4-tm-eb", "name": "Erin Babnik", "role": "Wilderness photographer", "quote": "Color-neutral and razor sharp." },
+    { "handle": "x4-tm-mm", "name": "Marc Muench", "role": "Fine-art photographer", "quote": "Repeatable angles changed how I shoot." },
+    { "handle": "x4-tm-tg", "name": "Ted Gore", "role": "Adventure photographer", "quote": "Survives everything I throw at it." },
+    { "handle": "x4-tm-an", "name": "Alex Noriega", "role": "Outdoor photographer", "quote": "The new benchmark for CPLs." }
+  ],
+  "kitProductHandles": ["x4-nd", "x4-uv"]
+}

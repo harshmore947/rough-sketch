@@ -1,0 +1,392 @@
+{% comment %}
+  Collection listing — premium product card grid.
+  4:5 image ratio, hover overlay CTA, card lift, brand tokens throughout.
+{% endcomment %}
+
+<div class="coll full-width">
+  <div class="coll__inner">
+
+    <header class="coll__header">
+      <div class="coll__header-top">
+        <div class="coll__header-copy">
+          <h1 class="coll__title">{{ collection.title }}</h1>
+          {%- if collection.description != blank -%}
+            <p class="coll__desc">{{ collection.description }}</p>
+          {%- endif -%}
+        </div>
+        <p class="coll__count"><span>{{ collection.products_count }}</span> {{ collection.products_count | pluralize: 'product', 'products' }}</p>
+      </div>
+      <div class="coll__divider"></div>
+    </header>
+
+    {% paginate collection.products by section.settings.products_per_page %}
+
+      <ul class="coll__grid" role="list">
+        {%- for product in collection.products -%}
+
+          {%- assign p_price_min_money = product.price_min | money -%}
+          {%- assign p_price_money = product.price | money -%}
+          {%- assign p_compare_money = product.compare_at_price | money -%}
+
+          <li class="coll__item">
+            <a class="coll__card" href="{{ product.url }}">
+
+              <div class="coll__media">
+                {%- if product.featured_image -%}
+                  {%- assign img_alt = product.featured_image.alt | default: product.title | escape -%}
+                  {{ product.featured_image | image_url: width: 900 | image_tag: alt: img_alt, loading: 'lazy', class: 'coll__img', widths: '400, 600, 900', sizes: '(max-width: 599px) 90vw, (max-width: 1099px) 44vw, 30vw' }}
+                {%- else -%}
+                  {{ 'product-2' | placeholder_svg_tag: 'coll__img coll__img--ph' }}
+                {%- endif -%}
+
+                {%- if product.compare_at_price > product.price -%}
+                  <span class="coll__badge coll__badge--sale">Sale</span>
+                {%- elsif product.tags contains 'bestseller' -%}
+                  <span class="coll__badge coll__badge--best">Bestseller</span>
+                {%- elsif product.tags contains 'new' -%}
+                  <span class="coll__badge coll__badge--new">New</span>
+                {%- endif -%}
+
+                <div class="coll__overlay" aria-hidden="true">
+                  <span class="coll__cta">
+                    Shop now
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="coll__info">
+                <div class="coll__info-top">
+                  <div class="coll__info-left">
+                    {%- if product.type != blank -%}
+                      <span class="coll__type">{{ product.type }}</span>
+                    {%- endif -%}
+                    <h2 class="coll__name">{{ product.title }}</h2>
+                  </div>
+                  <div class="coll__info-right">
+                    {%- if product.price_varies -%}
+                      <span class="coll__price">From {{ p_price_min_money }}</span>
+                    {%- elsif product.compare_at_price > product.price -%}
+                      <span class="coll__price coll__price--sale">{{ p_price_money }}</span>
+                      <span class="coll__compare">{{ p_compare_money }}</span>
+                    {%- else -%}
+                      <span class="coll__price">{{ p_price_money }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+
+                <div class="coll__info-bottom">
+                  {%- assign v_count = product.variants.size -%}
+                  {%- if v_count > 1 -%}
+                    <span class="coll__meta">{{ v_count }} options</span>
+                  {%- else -%}
+                    <span class="coll__meta">{{ product.vendor }}</span>
+                  {%- endif -%}
+                  <span class="coll__arrow" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9.5" stroke="currentColor"/><path d="M7 10h6M10 7l3 3-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </div>
+              </div>
+
+            </a>
+          </li>
+
+        {%- endfor -%}
+      </ul>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="coll__pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>
+      {%- endif -%}
+
+    {% endpaginate %}
+
+  </div>
+</div>
+
+{% stylesheet %}
+  /* ─── Outer wrapper ─── */
+  .coll { background: #fff; }
+
+  .coll__inner {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(40px, 5vw, 72px) clamp(20px, 8vw, 120px) clamp(64px, 9vw, 120px);
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  /* ─── Header ─── */
+  .coll__header { display: flex; flex-direction: column; gap: 24px; }
+
+  .coll__header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .coll__header-copy { display: flex; flex-direction: column; gap: 8px; }
+
+  .coll__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.2rem + 2.5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #1d1d1f;
+  }
+  .coll__desc {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #424245;
+  }
+  .coll__count {
+    margin: 0;
+    flex: none;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #86868b;
+    white-space: nowrap;
+    padding-bottom: 6px;
+  }
+  .coll__count span { font-weight: 700; color: #1d1d1f; }
+
+  .coll__divider { height: 1px; background: #e8e8ed; }
+
+  /* ─── Grid ─── */
+  .coll__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 24px;
+  }
+  .coll__item { display: contents; }
+
+  /* ─── Card shell ─── */
+  .coll__card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #f5f5f7;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .coll__card:hover {
+    box-shadow: 0 16px 48px rgba(0,0,0,0.14);
+    transform: translateY(-5px);
+  }
+
+  /* ─── Media ─── */
+  .coll__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #e8e8ed;
+  }
+  .coll__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .coll__img--ph { padding: 40px; color: #86868b; }
+  .coll__card:hover .coll__img { transform: scale(1.06); }
+
+  /* ─── Badges ─── */
+  .coll__badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 30px;
+    color: #fff;
+  }
+  .coll__badge--sale { background: #FF0205; }
+  .coll__badge--best { background: #000; }
+  .coll__badge--new  { background: #2c2c2e; }
+
+  /* ─── Hover overlay ─── */
+  .coll__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.56) 0%, transparent 55%);
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .coll__card:hover .coll__overlay { opacity: 1; }
+
+  .coll__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: #1d1d1f;
+    font-family: var(--font-primary--family);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border-radius: 30px;
+    transform: translateY(10px);
+    transition: transform 0.3s ease;
+  }
+  .coll__card:hover .coll__cta { transform: translateY(0); }
+  .coll__cta svg { transition: transform 0.2s ease; }
+  .coll__card:hover .coll__cta svg { transform: translateX(3px); }
+
+  /* ─── Info panel ─── */
+  .coll__info {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #fff;
+    flex: 1;
+  }
+  .coll__info-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .coll__info-left  { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .coll__info-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+  .coll__type {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #86868b;
+  }
+  .coll__name {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: clamp(14px, 0.9vw + 4px, 17px);
+    line-height: 1.3;
+    color: #1d1d1f;
+    transition: color 0.2s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .coll__card:hover .coll__name { color: #FF0205; }
+
+  .coll__price {
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 15px;
+    color: #1d1d1f;
+    white-space: nowrap;
+  }
+  .coll__price--sale { color: #FF0205; }
+  .coll__compare {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 12px;
+    color: #86868b;
+    text-decoration: line-through;
+  }
+
+  .coll__info-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #e8e8ed;
+  }
+  .coll__meta {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #86868b;
+  }
+  .coll__arrow {
+    color: #c7c7c7;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  .coll__card:hover .coll__arrow { color: #FF0205; transform: translateX(3px); }
+
+  /* ─── Pagination ─── */
+  .coll__pagination { display: flex; justify-content: center; padding-top: 16px; }
+  .coll__pagination .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .coll__pagination a,
+  .coll__pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-family: var(--font-primary--family);
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none;
+    color: #1d1d1f;
+    border: 1px solid #e8e8ed;
+    background: #fff;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .coll__pagination a:hover { background: #f5f5f7; border-color: #1d1d1f; }
+  .coll__pagination .current span { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1099px) { .coll__grid { grid-template-columns: repeat(2, 1fr); gap: 24px 20px; } }
+  @media (max-width: 699px) { .coll__header-top { flex-direction: column; align-items: flex-start; gap: 8px; } }
+  @media (max-width: 499px) { .coll__grid { grid-template-columns: 1fr; max-width: 380px; margin-inline: auto; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:labels.products_per_page",
+      "min": 6,
+      "max": 48,
+      "step": 3,
+      "default": 12
+    }
+  ]
+}
+{% endschema %}

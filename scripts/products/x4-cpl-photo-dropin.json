@@ -1,0 +1,25 @@
+{
+  "handle": "x4-cpl-photo-dropin",
+  "title": "X4 CPL · Photo Drop-In",
+  "mountLabel": "Photo Drop-In",
+  "subtitle": "The X4 CPL as a drop-in for photo matte boxes — colour-neutral polarization for your rig.",
+  "vendor": "Breakthrough",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "templateSuffix": "x4-cpl",
+  "tags": ["cpl", "x4", "drop-in", "photo", "polarizer"],
+  "descriptionHtml": "<p>X4 CPL Photo Drop-In — colour-neutral polarization sized for photo matte-box systems.</p>",
+  "options": [
+    { "name": "Filter type", "values": ["X4 CPL", "Dark CPL 3-stop", "Dark CPL 6-stop", "Dark CPL 10-stop"] },
+    { "name": "Filter size", "values": ["Round 95mm", "Square 4x4", "Square 4x5.65"] }
+  ],
+  "filterSizes": {
+    "X4 CPL": ["Round 95mm", "Square 4x4", "Square 4x5.65"],
+    "Dark CPL 3-stop": ["Round 95mm", "Square 4x4", "Square 4x5.65"],
+    "Dark CPL 6-stop": ["Round 95mm", "Square 4x4", "Square 4x5.65"],
+    "Dark CPL 10-stop": ["Round 95mm", "Square 4x4", "Square 4x5.65"]
+  },
+  "basePrice": "149.00",
+  "priceByType": { "Dark CPL 3-stop": "20.00", "Dark CPL 6-stop": "30.00", "Dark CPL 10-stop": "40.00" },
+  "priceBySize": { "Square 4x5.65": "30.00" }
+}

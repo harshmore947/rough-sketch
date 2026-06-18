@@ -1,0 +1,316 @@
+{% comment %}
+  Band — "No Vignetting" — 4 distinct layouts driven by mount_label metafield.
+    Threaded       → heading + body + exception + full-width image (r:24px)
+    Magnetic       → same + extra paragraph + rounder image (r:50px)
+    Photo Drop-In  → heading + body + full-width image (r:25px, image contains cards)
+    Cinema Drop-in → 3-line heading (red / black / subtitle) + 2-para body
+                     + static DFM product grid in white card (no buttons)
+{% endcomment %}
+
+{%- assign mount = product.metafields.x4page.mount_label.value | default: 'Threaded' -%}
+{%- assign mf    = product.metafields.x4page -%}
+
+{%- assign vig_heading     = mf.vig_heading.value        | default: section.settings.heading -%}
+{%- assign vig_accent      = mf.vig_heading_accent.value | default: section.settings.heading_accent -%}
+{%- assign vig_heading_sub = mf.vig_heading_subtitle.value -%}
+{%- assign vig_body        = mf.vig_body.value           | default: section.settings.body -%}
+{%- assign vig_body_extra  = mf.vig_body_extra.value -%}
+{%- assign vig_exception   = mf.vig_exception.value      | default: section.settings.exception_text -%}
+{%- assign vig_exc_lbl     = section.settings.exception_label | default: 'Exception:' -%}
+{%- assign vig_image       = mf.vignette_image.value     | default: section.settings.image -%}
+{%- assign vig_radius      = mf.vig_image_radius.value   | default: '24px' -%}
+{%- assign vig_dfm_sprite  = mf.vig_dfm_sprite.value -%}
+
+{%- comment %} Standard heading: replace accent phrase with red span {%- endcomment %}
+{%- if vig_accent != blank and vig_heading contains vig_accent -%}
+  {%- capture accent_tag %}<span class="nv__accent">{{ vig_accent }}</span>{%- endcapture -%}
+  {%- assign heading_html = vig_heading | replace: vig_accent, accent_tag -%}
+{%- else -%}
+  {%- assign heading_html = vig_heading -%}
+{%- endif -%}
+
+<div class="nv full-width nv--{{ mount | handleize }}">
+  <div class="nv__inner">
+
+    {%- comment %}─── SHARED: heading + body ───{%- endcomment %}
+    <div class="nv__head">
+
+      {%- if mount == 'Cinema Drop-in' -%}
+        {%- comment %} Cinema: 3-line heading — red line / black line / small subtitle {%- endcomment %}
+        <h2 class="nv__heading">
+          {%- if vig_accent != blank -%}
+            <span class="nv__accent nv__heading-line">{{ vig_accent }}</span>
+          {%- endif -%}
+          {%- assign cinema_rest = vig_heading | remove: vig_accent | strip -%}
+          {%- if cinema_rest != blank -%}
+            <span class="nv__heading-line">{{ cinema_rest }}</span>
+          {%- endif -%}
+          {%- if vig_heading_sub != blank -%}
+            <span class="nv__heading-sub">{{ vig_heading_sub }}</span>
+          {%- endif -%}
+        </h2>
+      {%- elsif vig_heading != blank -%}
+        <h2 class="nv__heading">{{ heading_html }}</h2>
+      {%- endif -%}
+
+      {%- if vig_body != blank -%}
+        <div class="nv__body">{{ vig_body | newline_to_br }}</div>
+      {%- endif -%}
+
+      {%- comment %} Magnetic + Cinema: second body paragraph {%- endcomment %}
+      {%- if vig_body_extra != blank -%}
+        <div class="nv__body">{{ vig_body_extra | newline_to_br }}</div>
+      {%- endif -%}
+
+      {%- comment %} Threaded / Magnetic: exception note {%- endcomment %}
+      {%- if vig_exception != blank -%}
+        <p class="nv__exception">
+          <span class="nv__exception-label">{{ vig_exc_lbl }}</span>{{ vig_exception }}
+        </p>
+      {%- endif -%}
+
+    </div>
+
+    {%- comment %}─── CINEMA DROP-IN: static DFM product grid in white card ───{%- endcomment %}
+    {%- if mount == 'Cinema Drop-in' -%}
+      {%- if vig_dfm_sprite != blank -%}
+        {%- assign sprite_url = vig_dfm_sprite | image_url: width: 1600 -%}
+        {%- assign dfm_offsets = '-39,-269,-506,-741,-978,-1212' | split: ',' -%}
+        <div class="nv__dfm-panel">
+          <div class="nv__dfm-row">
+            {%- for item_offset in dfm_offsets -%}
+              <div class="nv__dfm-card">
+                <div class="nv__dfm-thumb" style="background-image:url('{{ sprite_url }}');background-position:{{ item_offset }}px -275px;background-size:1481px 807px;background-repeat:no-repeat;"></div>
+                <div class="nv__dfm-info">
+                  <p class="nv__dfm-name">Body: DFM RF<br>Mount: Canon RF</p>
+                  <p class="nv__dfm-price">From $999</p>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- comment %}─── THREADED / MAGNETIC / PHOTO DROP-IN: full-width image ───{%- endcomment %}
+    {%- if mount == 'Threaded' or mount == 'Magnetic' or mount == 'Photo Drop-In' -%}
+      <div class="nv__media" style="--nv-radius:{{ vig_radius }}">
+        {%- if vig_image -%}
+          {%- assign img_alt = vig_heading | escape -%}
+          {{ vig_image | image_url: width: 1600 | image_tag: alt: img_alt, loading: 'lazy', class: 'nv__media-img', widths: '600, 900, 1200, 1600', sizes: '(max-width: 1320px) 92vw, 1200px' }}
+        {%- else -%}
+          <img class="nv__media-img" src="{{ 'no-vignetting.jpg' | asset_url }}" alt="{{ vig_heading | escape }}" loading="lazy" width="1600" height="1073">
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .nv { background: #fff; }
+
+  .nv__inner {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 0 clamp(20px, 8vw, 120px) clamp(56px, 9vw, 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(32px, 5vw, 56px);
+  }
+
+  /* ── Heading ── */
+  .nv__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 700px;
+  }
+  .nv__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.1rem + 2.9vw, 48px);
+    line-height: 1.1667;
+    color: #000;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .nv__accent { color: #FF0205; }
+
+  /* Cinema 3-line heading */
+  .nv__heading-line { display: block; }
+  .nv__heading-sub {
+    display: block;
+    font-family: var(--font-heading--family);
+    font-weight: 400;
+    font-size: clamp(16px, 1.4vw, 20px);
+    line-height: 2;
+    color: #000;
+    margin-top: -4px;
+  }
+
+  /* ── Body ── */
+  .nv__body {
+    max-width: 684px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #000;
+    text-align: center;
+  }
+  .nv__body br { display: block; margin-top: 0.75em; }
+
+  /* ── Exception note (Threaded / Magnetic) ── */
+  .nv__exception {
+    margin: 8px 0 0;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    color: #000;
+    text-align: center;
+  }
+  .nv__exception-label { font-weight: 600; margin-right: 6px; }
+
+  /* ── Threaded / Magnetic: full-width image ── */
+  .nv__media {
+    width: 100%;
+    aspect-ratio: 1190 / 666;
+    border-radius: var(--nv-radius, 24px);
+    overflow: hidden;
+  }
+  .nv__media-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Photo Drop-In: natural image height (image contains cards, no crop) */
+  .nv--photo-drop-in .nv__media {
+    aspect-ratio: unset;
+    height: auto;
+  }
+  .nv--photo-drop-in .nv__media-img {
+    width: 100%;
+    height: auto;
+    object-fit: initial;
+  }
+
+  /* ── Cinema Drop-In: DFM static product grid ── */
+  .nv__dfm-panel {
+    background: #fff;
+    border-radius: 25px;
+    padding: 24px 24px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .nv__dfm-panel::-webkit-scrollbar { display: none; }
+
+  .nv__dfm-row {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    min-width: max-content;
+    margin: 0 auto;
+  }
+
+  .nv__dfm-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    width: 200px;
+  }
+
+  /* Sprite-based DFM thumbnail — positions set via inline style */
+  .nv__dfm-thumb {
+    width: 200px;
+    height: 200px;
+    overflow: hidden;
+    flex: none;
+  }
+
+  .nv__dfm-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3.6px;
+    text-align: center;
+    width: 162px;
+  }
+  .nv__dfm-name {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.3;
+    color: #000;
+  }
+  .nv__dfm-price {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.2px;
+    color: #FF0205;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .nv__compat-float { flex-direction: column; align-items: center; }
+    .nv__compat-card  { max-width: 100%; width: 100%; }
+    .nv__photo-overflow { margin-top: -60px; }
+  }
+  @media (max-width: 749px) {
+    .nv__media { aspect-ratio: 4 / 5; }
+    .nv__photo-overflow { margin-top: -40px; aspect-ratio: 4 / 3; }
+    .nv__dfm-row { justify-content: flex-start; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.no_vignetting",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "No vignetting down to 14mm on ultra-wide angle lenses."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "ultra-wide angle lenses."
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "t:labels.body",
+      "default": "Mark II Mag Filters eliminate vignetting on ultra-wide lenses, delivering edge-to-edge clarity down to 14mm on full-frame cameras. Tested on Canon 14-35mm and Nikon 14-30mm. When stacking two filters, no vignetting down to 17mm."
+    },
+    {
+      "type": "text",
+      "id": "exception_label",
+      "label": "t:labels.exception_label",
+      "default": "Exception:"
+    },
+    {
+      "type": "text",
+      "id": "exception_text",
+      "label": "t:labels.exception_text",
+      "default": "Sony 16-35 2.8  ·  Sony 16-55  ·  Canon 24-105"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    }
+  ],
+  "presets": [{ "name": "t:x4.no_vignetting" }]
+}
+{% endschema %}

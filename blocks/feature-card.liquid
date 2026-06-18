@@ -1,0 +1,34 @@
+{% doc %}
+  Renders a feature card (image, label, caption). Used as a fallback inside the
+  feature-grid section when no `x4.feature_cards` metafield list is present.
+
+  @example
+  {% content_for 'block', type: 'feature-card', id: 'feature-card' %}
+{% enddoc %}
+
+<article class="feature-card" {{ block.shopify_attributes }}>
+  <div class="feature-card__media">
+    {% if block.settings.image %}
+      {{ block.settings.image | image_url: width: 720 | image_tag: alt: block.settings.label, loading: 'lazy', class: 'feature-card__img' }}
+    {% else %}
+      {{ 'image' | placeholder_svg_tag: 'feature-card__placeholder' }}
+    {% endif %}
+  </div>
+  <h3 class="feature-card__label{% if block.settings.accent %} feature-card__label--accent{% endif %}">
+    {{- block.settings.label -}}
+  </h3>
+  <p class="feature-card__caption">{{ block.settings.caption }}</p>
+</article>
+
+{% schema %}
+{
+  "name": "t:x4.feature_card",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    { "type": "text", "id": "label", "label": "t:labels.label", "default": "Feature" },
+    { "type": "text", "id": "caption", "label": "t:labels.caption", "default": "Describe the benefit." },
+    { "type": "checkbox", "id": "accent", "label": "t:labels.accent_label", "default": false }
+  ],
+  "presets": [{ "name": "t:x4.feature_card" }]
+}
+{% endschema %}

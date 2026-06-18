@@ -1,0 +1,19 @@
+mutation ProductSet($identifier: ProductSetIdentifiers, $input: ProductSetInput!) {
+  productSet(synchronous: true, identifier: $identifier, input: $input) {
+    product {
+      id
+      handle
+      title
+      status
+      templateSuffix
+      variantsCount {
+        count
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

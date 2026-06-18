@@ -1,0 +1,95 @@
+{% doc %}
+  Renders a single card in the Feature Diagram carousel: a media panel (a
+  full-bleed photo or a product silhouette on white) with a title and caption
+  beneath it. Styles live in the `feature-diagram` section.
+
+  @example
+  {% content_for 'block', type: 'diagram-card', id: 'diagram-card' %}
+{% enddoc %}
+
+{%- liquid
+  assign default_src = ''
+  assign default_w = 1180
+  assign default_h = 1180
+  case block.settings.default_image
+    when 'image_1'
+      assign default_src = 'feature-diagram-1.png'
+      assign default_w = 800
+      assign default_h = 1192
+    when 'image_2'
+      assign default_src = 'feature-diagram-2.jpg'
+      assign default_w = 1180
+      assign default_h = 1180
+    when 'image_3'
+      assign default_src = 'feature-diagram-3.jpg'
+      assign default_w = 1180
+      assign default_h = 1756
+  endcase
+-%}
+
+<article class="fd-card" data-carousel-item {{ block.shopify_attributes }}>
+  <div class="fd-card__media fd-card__media--{{ block.settings.media_fit }}">
+    {%- if block.settings.image != blank -%}
+      {{
+        block.settings.image
+        | image_url: width: 1180
+        | image_tag:
+          alt: block.settings.title,
+          loading: 'lazy',
+          class: 'fd-card__img',
+          widths: '400, 600, 800, 1180',
+          sizes: '(max-width: 749px) 85vw, 590px'
+      }}
+    {%- elsif default_src != blank -%}
+      <img class="fd-card__img" src="{{ default_src | asset_url }}" alt="{{ block.settings.title | escape }}" width="{{ default_w }}" height="{{ default_h }}" loading="lazy">
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 'fd-card__img fd-card__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  {%- if block.settings.title != blank or block.settings.caption != blank -%}
+    <div class="fd-card__text">
+      {%- if block.settings.title != blank -%}
+        <h3 class="fd-card__title">{{ block.settings.title }}</h3>
+      {%- endif -%}
+      {%- if block.settings.caption != blank -%}
+        <p class="fd-card__caption">{{ block.settings.caption }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</article>
+
+{% schema %}
+{
+  "name": "t:x4.diagram_card",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "default_image",
+      "label": "t:labels.default_image",
+      "info": "t:info.default_image",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "t:options.default_image.none" },
+        { "value": "image_1", "label": "t:options.default_image.image_1" },
+        { "value": "image_2", "label": "t:options.default_image.image_2" },
+        { "value": "image_3", "label": "t:options.default_image.image_3" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "t:labels.media_fit",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "t:options.media_fit.cover" },
+        { "value": "contain", "label": "t:options.media_fit.contain" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "Feature" },
+    { "type": "textarea", "id": "caption", "label": "t:labels.caption", "default": "Describe the benefit." }
+  ],
+  "presets": [{ "name": "t:x4.diagram_card" }]
+}
+{% endschema %}

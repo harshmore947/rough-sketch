@@ -1,0 +1,69 @@
+{% doc %}
+  Renders a footer column: a heading above a linked menu.
+
+  @example
+  {% content_for 'block', type: 'footer-column', id: 'footer-column' %}
+{% enddoc %}
+
+<div class="footer-column" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}
+    <h2 class="footer-column__heading">{{ block.settings.heading }}</h2>
+  {% endif %}
+
+  {% if block.settings.menu != blank %}
+    <ul class="footer-column__links" role="list">
+      {% for link in block.settings.menu.links %}
+        <li>
+          <a href="{{ link.url }}" class="footer-column__link">{{ link.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .footer-column__heading {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+  .footer-column__links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .footer-column__link {
+    text-decoration: none;
+    color: inherit;
+    opacity: 0.9;
+    font-size: 0.95rem;
+  }
+  .footer-column__link:hover {
+    opacity: 1;
+    color: var(--color-accent);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.footer_column",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Shop"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu"
+    }
+  ],
+  "presets": [{ "name": "t:x4.footer_column" }]
+}
+{% endschema %}

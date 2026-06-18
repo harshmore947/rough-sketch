@@ -1,0 +1,38 @@
+{% doc %}
+  Renders one Dark CPL slide as a draggable before/after comparison: the photo
+  (right = darkened by the density overlay, left = un-darkened "before"), a
+  divider + handle, and a range input to drag the split. Caption below.
+
+  @param {string} label - Slide title (e.g. "Dark CPL 3-Stop")
+  @param {string} text - Supporting caption
+  @param {number} darken - Overlay opacity for the "after" side, 0–1
+  @param {string} src - Image URL for the comparison photo
+
+  @example
+  {% render 'dcpl-slide', label: 'Dark CPL 3-Stop', text: '…', darken: 0.3, src: image_url %}
+{% enddoc %}
+
+<div class="dcpl__slide" data-carousel-item>
+  <div class="dcpl__compare" style="--darken: {{ darken }}; --pos: 50%;">
+    <img class="dcpl__img" src="{{ src }}" alt="{{ label | escape }}" width="1402" height="990" loading="lazy">
+    <div class="dcpl__overlay"></div>
+    <div class="dcpl__before" aria-hidden="true">
+      <img class="dcpl__img" src="{{ src }}" alt="" width="1402" height="990" loading="lazy">
+    </div>
+    <span class="dcpl__divider" aria-hidden="true"></span>
+    <span class="dcpl__handle" aria-hidden="true"></span>
+    <input
+      class="dcpl__range"
+      type="range"
+      min="0"
+      max="100"
+      step="0.1"
+      value="50"
+      aria-label="{{ label | default: 'Before and after' | escape }} — drag to compare"
+    >
+  </div>
+  <div class="dcpl__caption">
+    {% if label != blank %}<h3 class="dcpl__caption-title">{{ label }}</h3>{% endif %}
+    {% if text != blank %}<p class="dcpl__caption-text">{{ text }}</p>{% endif %}
+  </div>
+</div>

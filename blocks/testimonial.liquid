@@ -1,0 +1,37 @@
+{% doc %}
+  Renders a testimonial (portrait, quote, name, role). Fallback inside the
+  testimonials section when no `x4.testimonials` metafield list is present.
+
+  @example
+  {% content_for 'block', type: 'testimonial', id: 'testimonial' %}
+{% enddoc %}
+
+<figure class="testimonial" {{ block.shopify_attributes }}>
+  <div class="testimonial__portrait">
+    {% if block.settings.portrait %}
+      {{ block.settings.portrait | image_url: width: 240 | image_tag: alt: block.settings.name, loading: 'lazy', class: 'testimonial__img' }}
+    {% else %}
+      {{ 'image' | placeholder_svg_tag: 'testimonial__placeholder' }}
+    {% endif %}
+  </div>
+  {% if block.settings.quote != blank %}
+    <blockquote class="testimonial__quote">{{ block.settings.quote }}</blockquote>
+  {% endif %}
+  <figcaption class="testimonial__meta">
+    <span class="testimonial__name">{{ block.settings.name }}</span>
+    <span class="testimonial__role">{{ block.settings.role }}</span>
+  </figcaption>
+</figure>
+
+{% schema %}
+{
+  "name": "t:x4.testimonial",
+  "settings": [
+    { "type": "image_picker", "id": "portrait", "label": "t:labels.portrait" },
+    { "type": "text", "id": "name", "label": "t:labels.name", "default": "Full name" },
+    { "type": "text", "id": "role", "label": "t:labels.role", "default": "Photographer" },
+    { "type": "text", "id": "quote", "label": "t:labels.quote" }
+  ],
+  "presets": [{ "name": "t:x4.testimonial" }]
+}
+{% endschema %}

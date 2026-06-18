@@ -1,0 +1,79 @@
+{% doc %}
+  Renders one photographer card for the testimonials / "Photographer Scroll"
+  band: a portrait photo with a name + credit line. The featured variant uses a
+  dark panel with an accent eyebrow. Styles live in the testimonials section.
+
+  @example
+  {% content_for 'block', type: 'photographer-card', id: 'photographer-card' %}
+{% enddoc %}
+
+{%- liquid
+  assign default_src = ''
+  assign default_w = 600
+  assign default_h = 400
+  case block.settings.default_image
+    when 'image_1'
+      assign default_src = 'photographer-1.jpg'
+      assign default_h = 336
+    when 'image_2'
+      assign default_src = 'photographer-2.jpg'
+      assign default_h = 400
+    when 'image_3'
+      assign default_src = 'photographer-3.jpg'
+      assign default_h = 400
+    when 'image_4'
+      assign default_src = 'photographer-4.jpg'
+      assign default_h = 619
+    when 'image_5'
+      assign default_src = 'photographer-5.jpg'
+      assign default_h = 600
+  endcase
+-%}
+
+<article class="psc-card{% if block.settings.featured %} is-selected{% endif %}" data-carousel-item {{ block.shopify_attributes }}>
+  <div class="psc-card__media">
+    {%- if block.settings.image != blank -%}
+      {{ block.settings.image | image_url: width: 600 | image_tag: alt: block.settings.name, loading: 'lazy', class: 'psc-card__img', widths: '300, 460, 600', sizes: '(max-width: 749px) 60vw, 230px' }}
+    {%- elsif default_src != blank -%}
+      <img class="psc-card__img" src="{{ default_src | asset_url }}" alt="{{ block.settings.name | escape }}" width="{{ default_w }}" height="{{ default_h }}" loading="lazy">
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 'psc-card__img psc-card__placeholder' }}
+    {%- endif -%}
+  </div>
+  <div class="psc-card__text">
+    {%- if block.settings.eyebrow != blank -%}
+      <span class="psc-card__eyebrow">{{ block.settings.eyebrow }}</span>
+    {%- endif -%}
+    {%- if block.settings.name != blank -%}<h3 class="psc-card__name">{{ block.settings.name }}</h3>{%- endif -%}
+    {%- if block.settings.meta != blank -%}<p class="psc-card__meta">{{ block.settings.meta }}</p>{%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "t:x4.photographer_card",
+  "settings": [
+    { "type": "checkbox", "id": "featured", "label": "t:labels.featured", "default": false },
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "default_image",
+      "label": "t:labels.default_image",
+      "info": "t:info.default_image",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "t:options.photographer_image.none" },
+        { "value": "image_1", "label": "t:options.photographer_image.image_1" },
+        { "value": "image_2", "label": "t:options.photographer_image.image_2" },
+        { "value": "image_3", "label": "t:options.photographer_image.image_3" },
+        { "value": "image_4", "label": "t:options.photographer_image.image_4" },
+        { "value": "image_5", "label": "t:options.photographer_image.image_5" }
+      ]
+    },
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow", "default": "Featured" },
+    { "type": "text", "id": "name", "label": "t:labels.name", "default": "Photographer name" },
+    { "type": "textarea", "id": "meta", "label": "t:labels.meta", "default": "Discipline · Credit" }
+  ],
+  "presets": [{ "name": "t:x4.photographer_card" }]
+}
+{% endschema %}

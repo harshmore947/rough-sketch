@@ -1,0 +1,183 @@
+{% comment %}
+  Band — PetaPixel Award Banner: a full-bleed image of the exploded filter
+  assembly with an overlaid award badge + pull-quote on the left and a short
+  blurb + "Read the review" link on the right. Pixel-matched to Figma node 1:552.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign quote = mf.quote_text.value | default: section.settings.quote %}
+{% assign bg = mf.quote_image.value | default: section.settings.bg_image %}
+
+<div class="qb full-width">
+  {% if bg %}
+    {{ bg | image_url: width: 2400 | image_tag: alt: '', class: 'qb__bg', loading: 'lazy', sizes: '100vw', widths: '1024, 1440, 1920, 2400' }}
+  {% else %}
+    <img class="qb__bg" src="{{ 'petapixel-banner-bg.jpg' | asset_url }}" alt="" width="1920" height="1630" loading="lazy">
+  {% endif %}
+
+  <div class="qb__row">
+    <div class="qb__left">
+      {% if section.settings.badge_image %}
+        {{ section.settings.badge_image | image_url: width: 310 | image_tag: alt: '', class: 'qb__badge', loading: 'lazy' }}
+      {% else %}
+        <img class="qb__badge" src="{{ 'petapixel-award-badge.png' | asset_url }}" alt="" width="155" height="156" loading="lazy">
+      {% endif %}
+      <div class="qb__quote-block">
+        {% if section.settings.eyebrow != blank %}
+          <span class="qb__eyebrow">{{ section.settings.eyebrow }}</span>
+        {% endif %}
+        
+        {% if quote != blank %}
+          <blockquote class="qb__quote">{{ quote }}</blockquote>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="qb__right">
+      {% if section.settings.description != blank %}
+        <p class="qb__desc">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.link_text != blank %}
+        <a class="qb__link" {% if section.settings.link_url != blank %}href="{{ section.settings.link_url }}"{% else %}href="#"{% endif %}>{{ section.settings.link_text }}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .qb {
+    position: relative;
+    width: 100%;
+    color: #fff;
+  }
+  /* Capped height — crop to a shorter band rather than the full square. */
+  .qb__bg {
+    display: block;
+    width: 100%;
+    height: clamp(520px, 64vw, 1060px);
+    object-fit: cover;
+    object-position: center 56%;
+  }
+  /* Content overlays the dark upper area of the image. */
+  .qb__row {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    padding: 52px clamp(20px, 8vw, 120px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: clamp(32px, 6vw, 120px);
+  }
+
+  .qb__left {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .qb__badge {
+    flex: none;
+    width: 155px;
+    height: 156px;
+    display: block;
+  }
+  .qb__quote-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 303px;
+  }
+  .qb__eyebrow {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--color-beige-1);
+  }
+  .qb__quote {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 36px);
+    line-height: 1.15;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .qb__right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 340px;
+    padding-top: 12px;
+  }
+  .qb__desc {
+    margin: 0;
+    max-width: 322px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--color-beige-1);
+  }
+  .qb__link {
+    align-self: flex-start;
+    border: 1px solid var(--color-beige-1);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    line-height: 16px;
+    color: var(--color-beige-1);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .qb__link:hover {
+    background: var(--color-beige-1);
+    color: #1a1a18;
+  }
+
+  @media (max-width: 899px) {
+    .qb__row {
+      flex-direction: column;
+      gap: 28px;
+    }
+    .qb__right {
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 599px) {
+    .qb__left {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.quote_banner",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow", "default": "PetaPixel · Best Lens Filters 2026" },
+    {
+      "type": "text",
+      "id": "quote",
+      "label": "t:labels.quote",
+      "default": "\"The circular polarizer to beat.\""
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.body",
+      "default": "Breakthrough X4 CPL named Best Circular Polarizer in PetaPixel's comprehensive 2026 lens filter guide — chosen for colour neutrality, optical quality, and build."
+    },
+    { "type": "text", "id": "link_text", "label": "t:labels.button_label", "default": "Read the review →" },
+    { "type": "url", "id": "link_url", "label": "t:labels.link" },
+    { "type": "image_picker", "id": "badge_image", "label": "t:labels.award_image" },
+    { "type": "image_picker", "id": "bg_image", "label": "t:labels.background" }
+  ],
+  "presets": [{ "name": "t:x4.quote_banner" }]
+}
+{% endschema %}

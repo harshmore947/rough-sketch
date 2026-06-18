@@ -1,0 +1,115 @@
+{% comment %}
+  Global footer — brand name, a flat row of navigation links, and a copyright
+  line. Pixel-matched to Figma node 1:660. Links come from the chosen menu
+  (linklist) when set, otherwise from the editable list below.
+{% endcomment %}
+
+{% assign menu_links = linklists[section.settings.menu].links %}
+
+<footer class="footer full-width">
+  <div class="footer__inner">
+    {% if section.settings.brand != blank %}
+      <div class="footer__brand">{{ section.settings.brand }}</div>
+    {% endif %}
+
+    <nav class="footer__nav" aria-label="{{ 'x4.header.navigation' | t }}">
+      {% if menu_links != blank %}
+        {% for link in menu_links %}
+          <a class="footer__link" href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      {% else %}
+        {% assign items = section.settings.links | strip | newline_to_br | split: '<br />' %}
+        {% for item in items %}
+          {% assign parts = item | split: '|' %}
+          {% assign label = parts[0] | strip %}
+          {% assign url = parts[1] | strip | default: '#' %}
+          {% if label != blank %}
+            <a class="footer__link" href="{{ url }}">{{ label }}</a>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </nav>
+
+    {% if section.settings.copyright != blank %}
+      <div class="footer__copyright">{{ section.settings.copyright }}</div>
+    {% endif %}
+  </div>
+</footer>
+
+{% stylesheet %}
+  .footer {
+    background: var(--color-surface);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .footer__inner {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 37px clamp(20px, 8vw, 120px) 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 3vw, 40px);
+    flex-wrap: wrap;
+  }
+  .footer__brand {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 22px;
+  }
+  .footer__link {
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--color-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+  .footer__link:hover {
+    color: var(--color-ink);
+  }
+  .footer__copyright {
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 899px) {
+    .footer__inner {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "settings": [
+    { "type": "text", "id": "brand", "label": "t:labels.brand", "default": "Breakthrough Photography" },
+    { "type": "link_list", "id": "menu", "label": "t:labels.menu", "info": "t:info.footer_menu" },
+    {
+      "type": "textarea",
+      "id": "links",
+      "label": "t:labels.links",
+      "info": "t:info.footer_links",
+      "default": "Magnetic Filters\nThreaded Filters\nAccessories\nTrade-In\nGuarantee\nND Guide\nContact\nLegal"
+    },
+    { "type": "text", "id": "copyright", "label": "t:labels.copyright", "default": "© 2026 Breakthrough Photography" }
+  ]
+}
+{% endschema %}

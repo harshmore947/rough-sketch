@@ -1,0 +1,11 @@
+mutation FileCreate($files: [FileCreateInput!]!) {
+  fileCreate(files: $files) {
+    files {
+      id
+      fileStatus
+      ... on MediaImage { id image { url } }
+      ... on GenericFile  { id url }
+    }
+    userErrors { field message code }
+  }
+}

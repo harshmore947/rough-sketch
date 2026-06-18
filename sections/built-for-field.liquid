@@ -1,0 +1,172 @@
+{% comment %}
+  Band — "Repels dust and moisture. Delivers for decades." (Built for the Field)
+  A centred two-line heading over two black feature cards (title + body at the
+  top, product photo behind). Pixel-matched to Figma node 1:467. Cards are
+  `field-card` blocks.
+{% endcomment %}
+
+{% assign accent = section.settings.heading_accent %}
+{% assign line2 = section.settings.heading_2 %}
+
+{%- if accent != blank and line2 contains accent -%}
+  {%- capture accent_html -%}<span class="bff__accent">{{ accent }}</span>{%- endcapture -%}
+  {%- assign line2_html = line2 | replace: accent, accent_html -%}
+{%- else -%}
+  {%- assign line2_html = line2 -%}
+{%- endif -%}
+
+<div class="bff full-width">
+  <div class="bff__inner">
+    {%- if section.settings.heading_1 != blank or line2 != blank -%}
+      <h2 class="bff__heading">
+        {%- if section.settings.heading_1 != blank -%}<span class="bff__line">{{ section.settings.heading_1 }}</span>{%- endif -%}
+        {%- if line2 != blank -%}<span class="bff__line">{{ line2_html }}</span>{%- endif -%}
+      </h2>
+    {%- endif -%}
+
+    <div class="bff__cards">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bff {
+    background: var(--color-background);
+  }
+  .bff__inner {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(64px, 9vw, 120px) clamp(20px, 8vw, 120px) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(40px, 5vw, 64px);
+  }
+  .bff__heading {
+    margin: 0;
+    max-width: 797px;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 1.2rem + 3vw, 55px);
+    line-height: 1.055; /* 58 / 55 */
+    letter-spacing: -0.32px;
+    color: #1a1a18;
+    text-align: center;
+  }
+  .bff__line {
+    display: block;
+  }
+  .bff__accent {
+    color: var(--color-accent);
+  }
+
+  .bff__cards {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+  }
+  /* content_for wraps each block in .shopify-block; make it transparent so the
+     card is the real flex child. */
+  .bff__cards > .shopify-block {
+    display: contents;
+  }
+  .bff-card {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    aspect-ratio: 593 / 706;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .bff-card__media {
+    position: absolute;
+    inset: 0;
+  }
+  .bff-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 72%;
+  }
+  .bff-card__text {
+    position: absolute;
+    top: 24px;
+    left: 30px;
+    right: 30px;
+    max-width: 476px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 1;
+  }
+  .bff-card__title {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .bff-card__body {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--color-surface);
+  }
+
+  @media (max-width: 749px) {
+    .bff__cards {
+      flex-direction: column;
+    }
+    .bff-card {
+      aspect-ratio: 4 / 5;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.built_for_field",
+  "blocks": [{ "type": "field-card" }],
+  "settings": [
+    { "type": "text", "id": "heading_1", "label": "t:labels.heading", "default": "Repels dust and moisture." },
+    { "type": "text", "id": "heading_2", "label": "t:labels.subheading", "default": "Delivers for decades." },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "for decades"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:x4.built_for_field",
+      "blocks": [
+        {
+          "type": "field-card",
+          "settings": {
+            "default_image": "image_1",
+            "title": "WEATHER-SEALED X4 CPL",
+            "body": "Filters are designed for years of regular use in the field. Each filter completes the weather-sealing of your lens — withstanding extreme wind, salt water, dust and abrasive elements and conditions."
+          }
+        },
+        {
+          "type": "field-card",
+          "settings": {
+            "default_image": "image_2",
+            "title": "nanotec® Nano Coating",
+            "body": "Each filter incorporates our state-of-the-art nanotec® Nano Coating technology which repels dirt, water and other debris by beading up on the surface rather than absorbing and smearing."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

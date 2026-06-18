@@ -1,0 +1,36 @@
+query ProductByHandle($identifier: ProductIdentifierInput!) {
+  productByIdentifier(identifier: $identifier) {
+    id
+    handle
+    title
+    status
+    templateSuffix
+    variantsCount {
+      count
+    }
+    productType
+    media(first: 30) {
+      nodes {
+        alt
+        mediaContentType
+        ... on MediaImage {
+          id
+        }
+      }
+    }
+    options {
+      name
+      optionValues {
+        name
+      }
+    }
+    metafields(first: 60, namespace: "x4page") {
+      nodes {
+        namespace
+        key
+        type
+        value
+      }
+    }
+  }
+}

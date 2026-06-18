@@ -1,0 +1,359 @@
+{% comment %}
+  Band — "Polarization and density. One filter." (Dark CPL)
+  A dark section: accent heading + intro, stop-selector tab pills, and a
+  full-width carousel of before/after density comparisons (one photo with an
+  increasing dark overlay per stop, split by a white divider + handle), a
+  callout, and prev/next + scrubber controls. Pixel-matched to Figma node 1:282.
+{% endcomment %}
+
+{% assign heading = section.settings.heading %}
+{% assign accent = section.settings.heading_accent %}
+
+{%- if accent != blank and heading contains accent -%}
+  {%- capture accent_html -%}<span class="dcpl__accent">{{ accent }}</span>{%- endcapture -%}
+  {%- assign heading_html = heading | replace: accent, accent_html -%}
+{%- else -%}
+  {%- assign heading_html = heading -%}
+{%- endif -%}
+
+{%- if section.settings.image != blank -%}
+  {%- assign compare_src = section.settings.image | image_url: width: 1600 -%}
+{%- else -%}
+  {%- assign compare_src = 'dark-cpl-compare.jpg' | asset_url -%}
+{%- endif -%}
+
+{%- assign d1 = section.settings.slide_1_darken | divided_by: 100.0 -%}
+{%- assign d2 = section.settings.slide_2_darken | divided_by: 100.0 -%}
+{%- assign d3 = section.settings.slide_3_darken | divided_by: 100.0 -%}
+
+<div class="dcpl full-width" data-carousel>
+  <div class="dcpl__inner">
+    {%- if heading != blank or section.settings.intro != blank -%}
+      <div class="dcpl__head">
+        {%- if heading != blank -%}<h2 class="dcpl__title">{{ heading_html }}</h2>{%- endif -%}
+        {%- if section.settings.intro != blank -%}<p class="dcpl__intro">{{ section.settings.intro }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="dcpl__tabs" role="tablist">
+      {%- if section.settings.slide_1_label != blank -%}
+        <button type="button" class="dcpl__tab is-active" data-carousel-tab role="tab"><span class="dcpl__dot"></span>{{ section.settings.slide_1_label }}</button>
+      {%- endif -%}
+      {%- if section.settings.slide_2_label != blank -%}
+        <button type="button" class="dcpl__tab" data-carousel-tab role="tab"><span class="dcpl__dot"></span>{{ section.settings.slide_2_label }}</button>
+      {%- endif -%}
+      {%- if section.settings.slide_3_label != blank -%}
+        <button type="button" class="dcpl__tab" data-carousel-tab role="tab"><span class="dcpl__dot"></span>{{ section.settings.slide_3_label }}</button>
+      {%- endif -%}
+    </div>
+
+    <div class="dcpl__carousel">
+      <div class="dcpl__viewport" data-carousel-viewport>
+        {% render 'dcpl-slide', label: section.settings.slide_1_label, text: section.settings.slide_1_text, darken: d1, src: compare_src %}
+        {% render 'dcpl-slide', label: section.settings.slide_2_label, text: section.settings.slide_2_text, darken: d2, src: compare_src %}
+        {% render 'dcpl-slide', label: section.settings.slide_3_label, text: section.settings.slide_3_text, darken: d3, src: compare_src %}
+      </div>
+    </div>
+
+    {%- if section.settings.note != blank -%}
+      <div class="dcpl__note">{{ section.settings.note }}</div>
+    {%- endif -%}
+
+    {% render 'carousel-controls', variant: 'white' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .dcpl {
+    background: #151515;
+    --dcpl-gutter: clamp(20px, calc((100vw - 1200px) / 2), 120px);
+    --dcpl-card-w: min(1200px, calc(100vw - 2 * var(--dcpl-gutter)));
+  }
+  .dcpl__inner {
+    padding-block: clamp(64px, 9vw, 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .dcpl__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-inline: var(--dcpl-gutter);
+  }
+  .dcpl__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.1rem + 2.9vw, 48px);
+    line-height: 1.1667;
+    color: #fff;
+    text-align: center;
+  }
+  .dcpl__accent {
+    display: block;
+    color: var(--color-accent);
+  }
+  .dcpl__intro {
+    margin: 0;
+    max-width: 646px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #fff;
+    text-align: center;
+  }
+
+  /* Tabs */
+  .dcpl__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: var(--dcpl-gutter);
+  }
+  .dcpl__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 13px;
+    border: 1px solid #e8e8ed;
+    border-radius: 50px;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-primary--family);
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .dcpl__tab:hover {
+    border-color: #fff;
+  }
+  .dcpl__dot {
+    width: 4.941px;
+    height: 4.941px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    display: none;
+  }
+  .dcpl__tab.is-active {
+    background: #fff;
+    border-color: #fff;
+    color: #000;
+  }
+  .dcpl__tab.is-active .dcpl__dot {
+    display: inline-block;
+  }
+  .dcpl__tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Carousel */
+  .dcpl__carousel {
+    width: 100%;
+  }
+  .dcpl__viewport {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    /* Centre the focused slide; the first slide starts centred. */
+    padding-inline: calc((100% - var(--dcpl-card-w)) / 2);
+    scroll-padding-inline: calc((100% - var(--dcpl-card-w)) / 2);
+  }
+  .dcpl__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .dcpl__slide {
+    flex: 0 0 var(--dcpl-card-w);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .dcpl__compare {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1200 / 549.527;
+    border-radius: 25px;
+    overflow: hidden;
+  }
+  .dcpl__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .dcpl__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, var(--darken, 0.3));
+  }
+  /* "Before" — un-darkened photo, revealed from the left up to the slider. */
+  .dcpl__before {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  }
+  .dcpl__divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos, 50%);
+    width: 4px;
+    background: #fff;
+    transform: translateX(-2px);
+    pointer-events: none;
+  }
+  .dcpl__handle {
+    position: absolute;
+    left: var(--pos, 50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 95.578px;
+    background: #fff;
+    border-radius: 20px;
+    pointer-events: none;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  /* Invisible range input drives --pos (drag to compare). */
+  .dcpl__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .dcpl__range:focus-visible {
+    opacity: 0.001;
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .dcpl__caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 427px;
+    text-align: center;
+    color: #fff;
+  }
+  .dcpl__caption-title {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .dcpl__caption-text {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  /* Callout */
+  .dcpl__note {
+    max-width: 468px;
+    background: var(--color-surface);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.22px;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+
+  @media (max-width: 749px) {
+    .dcpl__compare {
+      aspect-ratio: 4 / 3;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  function initDarkCplCompare() {
+    document.querySelectorAll('.dcpl__range').forEach(function (range) {
+      var compare = range.closest('.dcpl__compare');
+      if (!compare) return;
+      function sync() { compare.style.setProperty('--pos', range.value + '%'); }
+      range.addEventListener('input', sync);
+      sync();
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDarkCplCompare);
+  } else {
+    initDarkCplCompare();
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:x4.dark_cpl",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Polarization and density. One filter."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "t:labels.heading_accent",
+      "info": "t:info.heading_accent",
+      "default": "One filter."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "t:labels.subheading",
+      "default": "The X4 Dark CPL combines our X4 CPL film with a fixed-stop X4 ND element in a single filter assembly. Full polarization control with added light reduction — without the vignetting that comes from stacking a CPL and ND separately. One filter. Cleaner results."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "t:labels.callout",
+      "default": "All three Dark CPL variants use identical X4 CPL film and X4 ND glass. The stop value is the only difference. Select by shooting condition, not by quality."
+    },
+    { "type": "header", "content": "t:labels.slides" },
+    { "type": "text", "id": "slide_1_label", "label": "t:labels.label", "default": "Dark CPL 3-Stop" },
+    { "type": "text", "id": "slide_1_text", "label": "t:labels.caption", "default": "Bright overcast. Manage glare in shaded conditions. Subtle motion begins to appear in moving water and clouds." },
+    { "type": "range", "id": "slide_1_darken", "label": "t:labels.darken", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 30 },
+    { "type": "text", "id": "slide_2_label", "label": "t:labels.label", "default": "Dark CPL 6-Stop" },
+    { "type": "text", "id": "slide_2_text", "label": "t:labels.caption", "default": "Long exposures in daylight. Smooth water and clouds while keeping balanced exposure across the frame." },
+    { "type": "range", "id": "slide_2_darken", "label": "t:labels.darken", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "text", "id": "slide_3_label", "label": "t:labels.label", "default": "Dark CPL 10-Stop" },
+    { "type": "text", "id": "slide_3_text", "label": "t:labels.caption", "default": "Bright midday sun. Extreme long exposures — fully blurred water and clouds with deep, controlled density." },
+    { "type": "range", "id": "slide_3_darken", "label": "t:labels.darken", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 80 }
+  ],
+  "presets": [{ "name": "t:x4.dark_cpl" }]
+}
+{% endschema %}

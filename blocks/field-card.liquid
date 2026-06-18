@@ -1,0 +1,66 @@
+{% doc %}
+  Renders one "Built for the Field" card: a black panel with a title + body at
+  the top and a full-bleed product photo behind it. Styles live in the
+  built-for-field section.
+
+  @example
+  {% content_for 'block', type: 'field-card', id: 'field-card' %}
+{% enddoc %}
+
+{%- liquid
+  assign default_src = ''
+  assign default_w = 1122
+  assign default_h = 1402
+  case block.settings.default_image
+    when 'image_1'
+      assign default_src = 'built-for-field-1.jpg'
+      assign default_w = 1122
+      assign default_h = 1402
+    when 'image_2'
+      assign default_src = 'built-for-field-2.jpg'
+      assign default_w = 1024
+      assign default_h = 1536
+  endcase
+-%}
+
+<article class="bff-card" {{ block.shopify_attributes }}>
+  <div class="bff-card__media">
+    {%- if block.settings.image != blank -%}
+      {{
+        block.settings.image
+        | image_url: width: 1186
+        | image_tag: alt: block.settings.title, loading: 'lazy', class: 'bff-card__img', widths: '400, 600, 800, 1186', sizes: '(max-width: 749px) 92vw, 593px'
+      }}
+    {%- elsif default_src != blank -%}
+      <img class="bff-card__img" src="{{ default_src | asset_url }}" alt="{{ block.settings.title | escape }}" width="{{ default_w }}" height="{{ default_h }}" loading="lazy">
+    {%- endif -%}
+  </div>
+  <div class="bff-card__text">
+    {%- if block.settings.title != blank -%}<h3 class="bff-card__title">{{ block.settings.title }}</h3>{%- endif -%}
+    {%- if block.settings.body != blank -%}<p class="bff-card__body">{{ block.settings.body }}</p>{%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "t:x4.field_card",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "default_image",
+      "label": "t:labels.default_image",
+      "info": "t:info.default_image",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "t:options.field_image.none" },
+        { "value": "image_1", "label": "t:options.field_image.image_1" },
+        { "value": "image_2", "label": "t:options.field_image.image_2" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "Feature" },
+    { "type": "textarea", "id": "body", "label": "t:labels.body", "default": "Describe the benefit." }
+  ],
+  "presets": [{ "name": "t:x4.field_card" }]
+}
+{% endschema %}

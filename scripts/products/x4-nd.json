@@ -1,0 +1,15 @@
+{
+  "handle": "x4-nd",
+  "title": "X4 ND",
+  "vendor": "X4",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "tags": ["nd", "neutral-density", "x4", "filter"],
+  "descriptionHtml": "<p>X4 neutral density filters for long exposures and video, with the same color-neutral glass and weather-sealed brass frame as the X4 CPL.</p>",
+  "options": [
+    { "name": "Density", "values": ["3-stop", "6-stop", "10-stop", "15-stop"] },
+    { "name": "Size", "values": ["49mm", "52mm", "58mm", "67mm", "72mm", "77mm", "82mm"] }
+  ],
+  "basePrice": "129.00",
+  "priceBySize": { "82mm": "159.00" }
+}

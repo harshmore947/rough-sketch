@@ -1,0 +1,55 @@
+{% doc %}
+  Renders a chart card (title + bar chart from `data`, or an image). Fallback
+  inside the charts section when no `x4.chart_cards` metafield list is present.
+
+  @example
+  {% content_for 'block', type: 'chart-card', id: 'chart-card' %}
+{% enddoc %}
+
+<article class="chart-card" {{ block.shopify_attributes }}>
+  <h3 class="chart-card__title">{{ block.settings.title }}</h3>
+  {% if block.settings.image %}
+    {{ block.settings.image | image_url: width: 900 | image_tag: alt: block.settings.title, loading: 'lazy', class: 'chart-card__img' }}
+  {% else %}
+    <div class="chart-card__viz">
+      {% assign rows = block.settings.data | split: ',' %}
+      {% for row in rows %}
+        {% assign pair = row | split: ':' %}
+        {% assign label = pair[0] | strip %}
+        {% assign value = pair[1] | strip %}
+        <div class="chart-row{% if forloop.first %} chart-row--lead{% endif %}">
+          <span class="chart-row__label">{{ label }}</span>
+          <span class="chart-row__track"><span class="chart-row__fill" style="--val: {{ value }}%"></span></span>
+          <span class="chart-row__value">{{ value }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</article>
+
+{% schema %}
+{
+  "name": "t:x4.chart_card",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.heading", "default": "% transmission" },
+    {
+      "type": "select",
+      "id": "chart_type",
+      "label": "t:labels.chart_type",
+      "default": "bar",
+      "options": [
+        { "value": "bar", "label": "t:options.chart_type.bar" },
+        { "value": "line", "label": "t:options.chart_type.line" }
+      ]
+    },
+    {
+      "type": "textarea",
+      "id": "data",
+      "label": "t:labels.data",
+      "default": "X4:99, Brand A:92, Brand B:88, Brand C:84"
+    },
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" }
+  ],
+  "presets": [{ "name": "t:x4.chart_card" }]
+}
+{% endschema %}

@@ -1,0 +1,25 @@
+{
+  "handle": "x4-cpl-magnetic",
+  "title": "X4 CPL · Magnetic",
+  "mountLabel": "Magnetic",
+  "subtitle": "The world's most colour neutral CPL in a magnetic mount — snap on and off in an instant.",
+  "vendor": "Breakthrough",
+  "productType": "Lens filter",
+  "status": "ACTIVE",
+  "templateSuffix": "x4-cpl",
+  "tags": ["cpl", "x4", "magnetic", "polarizer"],
+  "descriptionHtml": "<p>X4 CPL Magnetic — the same colour-neutral glass and weather-sealed brass in a quick-swap magnetic mount.</p>",
+  "options": [
+    { "name": "Filter type", "values": ["X4 CPL", "Dark CPL 3-stop", "Dark CPL 6-stop", "Dark CPL 10-stop"] },
+    { "name": "Filter size", "values": ["49mm", "52mm", "55mm", "58mm", "62mm", "67mm", "72mm", "77mm", "82mm", "95mm"] }
+  ],
+  "filterSizes": {
+    "X4 CPL": ["49mm", "52mm", "55mm", "58mm", "62mm", "67mm", "72mm", "77mm", "82mm", "95mm"],
+    "Dark CPL 3-stop": ["49mm", "52mm", "55mm", "58mm", "62mm", "67mm", "72mm", "77mm", "82mm", "95mm"],
+    "Dark CPL 6-stop": ["49mm", "52mm", "55mm", "58mm", "62mm", "67mm", "72mm", "77mm", "82mm", "95mm"],
+    "Dark CPL 10-stop": ["49mm", "52mm", "55mm", "58mm", "62mm", "67mm", "72mm", "77mm", "82mm", "95mm"]
+  },
+  "basePrice": "129.00",
+  "priceByType": { "Dark CPL 3-stop": "20.00", "Dark CPL 6-stop": "30.00", "Dark CPL 10-stop": "40.00" },
+  "priceBySize": { "77mm": "10.00", "82mm": "20.00", "95mm": "50.00" }
+}

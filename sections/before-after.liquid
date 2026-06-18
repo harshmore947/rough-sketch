@@ -1,0 +1,264 @@
+{% comment %}
+  Bands 6 & 9 — reusable before/after band. `layout` switches between a
+  draggable comparison slider and a side-by-side pair. `content_source`
+  binds it to the polarization or durability metafields.
+{% endcomment %}
+
+{% assign mf = product.metafields.x4page %}
+{% assign src = section.settings.content_source %}
+
+{% assign heading = section.settings.heading %}
+{% assign before_img = section.settings.image_before %}
+{% assign after_img = section.settings.image_after %}
+{% assign caption = section.settings.caption_pill %}
+{% assign label_before = section.settings.label_before %}
+{% assign label_after = section.settings.label_after %}
+
+{% if src == 'polarization' %}
+  {% assign heading = mf.polarization_heading.value | default: heading %}
+  {% assign before_img = mf.polarization_before.value | default: before_img %}
+  {% assign after_img = mf.polarization_after.value | default: after_img %}
+  {% assign caption = mf.polarization_caption.value | default: caption %}
+{% elsif src == 'durability' %}
+  {% assign heading = mf.durability_heading.value | default: heading %}
+  {% assign before_img = mf.durability_before.value | default: before_img %}
+  {% assign after_img = mf.durability_after.value | default: after_img %}
+  {% assign label_before = mf.durability_label_before.value | default: label_before %}
+  {% assign label_after = mf.durability_label_after.value | default: label_after %}
+{% endif %}
+
+{% capture before_html %}
+  {% if before_img %}
+    {{ before_img | image_url: width: 1600 | image_tag: alt: label_before, loading: 'lazy', class: 'ba__media-img', sizes: '100vw', widths: '600, 900, 1200, 1600' }}
+  {% else %}
+    {{ 'lifestyle-2' | placeholder_svg_tag: 'ba__placeholder' }}
+  {% endif %}
+{% endcapture %}
+{% capture after_html %}
+  {% if after_img %}
+    {{ after_img | image_url: width: 1600 | image_tag: alt: label_after, loading: 'lazy', class: 'ba__media-img', sizes: '100vw', widths: '600, 900, 1200, 1600' }}
+  {% else %}
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'ba__placeholder' }}
+  {% endif %}
+{% endcapture %}
+
+<div class="before-after full-width{% if section.settings.dark %} section--dark{% endif %}">
+  <div class="before-after__inner band-inner">
+    <div class="before-after__content">
+      {% if heading != blank %}
+        <h2 class="section-heading before-after__heading">{{ heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.layout == 'side_by_side' %}
+        <div class="ba__pair">
+          <figure class="ba__cell">
+            {{ before_html }}
+            {% if label_before != blank %}<figcaption class="ba__label">{{ label_before }}</figcaption>{% endif %}
+          </figure>
+          <figure class="ba__cell">
+            {{ after_html }}
+            {% if label_after != blank %}<figcaption class="ba__label">{{ label_after }}</figcaption>{% endif %}
+          </figure>
+        </div>
+      {% else %}
+        <div class="ba__compare" style="--pos: {{ section.settings.start_position }}%">
+          <div class="ba__img ba__img--after">{{ after_html }}</div>
+          <div class="ba__img ba__img--before">{{ before_html }}</div>
+          <div class="ba__divider" aria-hidden="true"></div>
+          <input
+            type="range"
+            class="ba__range"
+            min="0"
+            max="100"
+            value="{{ section.settings.start_position }}"
+            aria-label="{{ heading | default: 'Before and after' | escape }}"
+          >
+          {% if caption != blank %}<span class="ba__caption">{{ caption }}</span>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .before-after__inner {
+    padding-block: var(--section-spacing-block);
+  }
+  .before-after__heading {
+    text-align: center;
+    max-width: 24ch;
+    margin-inline: auto;
+    margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .ba__compare {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: calc(var(--style-border-radius-inputs) * 2);
+    --pos: 50%;
+  }
+  .ba__img {
+    position: absolute;
+    inset: 0;
+  }
+  .ba__media-img,
+  .ba__img .ba__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ba__img--before {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+  .ba__divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    background: #fff;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .ba__divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+  .ba__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .ba__range:focus-visible {
+    opacity: 0.001;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .ba__caption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    background: var(--color-accent);
+    color: #fff;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .ba__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .ba__cell {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: calc(var(--style-border-radius-inputs) * 2);
+    overflow: hidden;
+  }
+  .ba__label {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  @media (max-width: 599px) {
+    .ba__pair {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  function initBeforeAfter(compare) {
+    var range = compare.querySelector('.ba__range');
+    if (!range) return;
+    function sync() {
+      compare.style.setProperty('--pos', range.value + '%');
+    }
+    range.addEventListener('input', sync);
+    sync();
+  }
+
+  function initAllBeforeAfter() {
+    document.querySelectorAll('.ba__compare').forEach(initBeforeAfter);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllBeforeAfter);
+  } else {
+    initAllBeforeAfter();
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:x4.before_after",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "select",
+      "id": "content_source",
+      "label": "t:labels.content_source",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "t:options.content_source.none" },
+        { "value": "polarization", "label": "t:options.content_source.polarization" },
+        { "value": "durability", "label": "t:options.content_source.durability" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "default": "slider",
+      "options": [
+        { "value": "slider", "label": "t:options.ba_layout.slider" },
+        { "value": "side_by_side", "label": "t:options.ba_layout.side_by_side" }
+      ]
+    },
+    { "type": "image_picker", "id": "image_before", "label": "t:labels.image_before" },
+    { "type": "image_picker", "id": "image_after", "label": "t:labels.image_after" },
+    { "type": "text", "id": "caption_pill", "label": "t:labels.caption_pill" },
+    { "type": "text", "id": "label_before", "label": "t:labels.label_before" },
+    { "type": "text", "id": "label_after", "label": "t:labels.label_after" },
+    {
+      "type": "range",
+      "id": "start_position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "t:labels.start_position",
+      "default": 50
+    },
+    { "type": "checkbox", "id": "dark", "label": "t:labels.dark", "default": true }
+  ],
+  "presets": [{ "name": "t:x4.before_after" }]
+}
+{% endschema %}

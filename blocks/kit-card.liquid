@@ -1,0 +1,73 @@
+{% doc %}
+  Renders a "Complete your kit" product card: image, accent title, price,
+  description and a "View product" link. Styles live in the related-products
+  section.
+
+  @example
+  {% content_for 'block', type: 'kit-card', id: 'kit-card' %}
+{% enddoc %}
+
+{%- liquid
+  assign default_src = ''
+  assign default_w = 1138
+  assign default_h = 759
+  case block.settings.default_image
+    when 'product_1'
+      assign default_src = 'product-hero-1.jpg'
+    when 'product_2'
+      assign default_src = 'product-hero-2.jpg'
+    when 'product_3'
+      assign default_src = 'product-hero-3.jpg'
+    when 'product_4'
+      assign default_src = 'product-hero-4.jpg'
+  endcase
+-%}
+
+<div class="kit-card" {{ block.shopify_attributes }}>
+  <div class="kit-card__media">
+    {%- if block.settings.image != blank -%}
+      {{ block.settings.image | image_url: width: 772 | image_tag: alt: block.settings.title, loading: 'lazy', class: 'kit-card__img', widths: '386, 600, 772', sizes: '(max-width: 749px) 92vw, 386px' }}
+    {%- elsif default_src != blank -%}
+      <img class="kit-card__img" src="{{ default_src | asset_url }}" alt="{{ block.settings.title | escape }}" width="{{ default_w }}" height="{{ default_h }}" loading="lazy">
+    {%- endif -%}
+  </div>
+  <div class="kit-card__text">
+    <div class="kit-card__head">
+      {%- if block.settings.title != blank -%}<span class="kit-card__title">{{ block.settings.title }}</span>{%- endif -%}
+      {%- if block.settings.price != blank -%}<span class="kit-card__price">{{ block.settings.price }}</span>{%- endif -%}
+    </div>
+    {%- if block.settings.description != blank -%}<p class="kit-card__desc">{{ block.settings.description }}</p>{%- endif -%}
+    {%- if block.settings.link_text != blank -%}
+      <a class="kit-card__link" {% if block.settings.link_url != blank %}href="{{ block.settings.link_url }}"{% else %}href="#"{% endif %}>{{ block.settings.link_text }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:x4.kit_card",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "default_image",
+      "label": "t:labels.default_image",
+      "info": "t:info.default_image",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "t:options.kit_image.none" },
+        { "value": "product_1", "label": "t:options.kit_image.product_1" },
+        { "value": "product_2", "label": "t:options.kit_image.product_2" },
+        { "value": "product_3", "label": "t:options.kit_image.product_3" },
+        { "value": "product_4", "label": "t:options.kit_image.product_4" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "X4 ND Threaded" },
+    { "type": "text", "id": "price", "label": "t:labels.price", "default": "From $X" },
+    { "type": "textarea", "id": "description", "label": "t:labels.body", "default": "Control exposure without affecting colour. The same B270 glass and nanotec® coating as your X4 CPL" },
+    { "type": "text", "id": "link_text", "label": "t:labels.button_label", "default": "View Product →" },
+    { "type": "url", "id": "link_url", "label": "t:labels.link" }
+  ],
+  "presets": [{ "name": "t:x4.kit_card" }]
+}
+{% endschema %}

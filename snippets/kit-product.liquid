@@ -1,0 +1,117 @@
+{% doc %}
+  Renders a "Complete your kit" product card — pixel-matched to Figma node 1:606:
+  image, accent name, price, short description and a "View Product" link.
+
+  @param {product} product - The product to render.
+
+  @example
+  {% render 'kit-product', product: product %}
+{% enddoc %}
+
+{% if product %}
+  {%- liquid
+    assign primary = product.featured_media
+    for m in product.media
+      if m.alt == 'X4 CPL'
+        assign primary = m
+        break
+      endif
+    endfor
+    if product.price_varies
+      assign price = 'x4.product.price_from_html' | t: price: product.price_min | money
+    else
+      assign price = product.price | money
+    endif
+    assign desc = product.description | strip_html | strip
+  -%}
+  <div class="kitp">
+    <a class="kitp__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {%- if primary -%}
+        {{ primary | image_url: width: 772 | image_tag: alt: product.title, loading: 'lazy', class: 'kitp__img', widths: '300, 500, 772', sizes: '(max-width: 749px) 90vw, 386px' }}
+      {%- else -%}
+        {{ 'product-2' | placeholder_svg_tag: 'kitp__img' }}
+      {%- endif -%}
+    </a>
+    <div class="kitp__text">
+      <div class="kitp__head">
+        <a class="kitp__name" href="{{ product.url }}">{{ product.title }}</a>
+        <span class="kitp__price">{{ price }}</span>
+      </div>
+      {%- if desc != blank -%}
+        <p class="kitp__desc">{{ desc | truncatewords: 22 }}</p>
+      {%- endif -%}
+      <a class="kitp__link" href="{{ product.url }}">View Product →</a>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .kitp {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .kitp__media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 386 / 374;
+    border-radius: 25px;
+    overflow: hidden;
+    background: #d9d9d9;
+  }
+  .kitp__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .kitp__media:hover .kitp__img {
+    transform: scale(1.03);
+  }
+  .kitp__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .kitp__head {
+    display: flex;
+    flex-direction: column;
+  }
+  .kitp__name {
+    font-family: var(--font-primary--family);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .kitp__price {
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--color-ink-2);
+  }
+  .kitp__desc {
+    margin: 0;
+    max-width: 308px;
+    font-family: var(--font-primary--family);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+  .kitp__link {
+    margin-top: 8px;
+    font-family: var(--font-primary--family);
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    line-height: 16px;
+    color: var(--color-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: 3px;
+  }
+{% endstylesheet %}

@@ -1,0 +1,8 @@
+query Publications {
+  publications(first: 20, catalogType: APP) {
+    nodes {
+      id
+      name
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{% comment %}
+  Band — Section Breaker: an edge-to-edge full-bleed image (e.g. star trails)
+  with a small photographer credit centred at the bottom. Pixel-matched to
+  Figma node 1:341. Reads x4page.fullbleed_image with a section-setting fallback,
+  falling back to the bundled image when neither is set.
+{% endcomment %}
+
+{% assign image = product.metafields.x4page.fullbleed_image.value | default: section.settings.image %}
+{% assign credit = section.settings.caption %}
+
+<div class="full-bleed full-width">
+  {% if image %}
+    {{
+      image
+      | image_url: width: 2400
+      | image_tag: alt: credit, loading: 'lazy', class: 'full-bleed__img', sizes: '100vw', widths: '768, 1024, 1440, 1920, 2400'
+    }}
+  {% else %}
+    <img class="full-bleed__img" src="{{ 'section-breaker.jpg' | asset_url }}" alt="{{ credit | escape }}" width="1200" height="788" loading="lazy">
+  {% endif %}
+
+  {% if credit != blank %}
+    <div class="full-bleed__credit-wrap">
+      <p class="full-bleed__credit">{{ credit }}</p>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .full-bleed {
+    position: relative;
+    min-height: clamp(420px, 52vw, 760px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-block: 64px;
+  }
+  .full-bleed__img,
+  .full-bleed__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Subtle scrim so the credit stays legible on lighter frames */
+  .full-bleed::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.28));
+    pointer-events: none;
+  }
+  .full-bleed__credit-wrap {
+    position: relative;
+    width: 427px;
+    max-width: 90%;
+  }
+  .full-bleed__credit {
+    margin: 0;
+    font-family: var(--font-primary--family);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:x4.full_bleed_image",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:labels.caption",
+      "default": "Art Wolfe · British Columbia · X4 CPL Threaded 82mm"
+    }
+  ],
+  "presets": [{ "name": "t:x4.full_bleed_image" }]
+}
+{% endschema %}

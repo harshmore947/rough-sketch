@@ -1,0 +1,1 @@
+/home/harsh/Harsh/Metaminds/shopify/rough-sketch/AGENTS.md
